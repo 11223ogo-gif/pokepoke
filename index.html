@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ff8fb1">
+<title>♡ My Pokémon Page ♡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink:        #ff8fb1;
+    --pink-deep:   #ee5a85;
+    --pink-soft:   #ffd6e3;
+    --pink-pale:   #ffe8ee;
+    --bg-pink:     #fff0f5;
+    --bg-cream:    #fffaf6;
+    --berry:       #5c3848;
+    --soft-text:   #8a6478;
+    --gold:        #f0c878;
+    --border:      #fbdce6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(255, 182, 207, 0.5) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(212, 193, 240, 0.4) 0%, transparent 50%),
+      var(--bg-pink);
+    color: var(--berry);
+    line-height: 1.7;
+    min-height: 100vh;
+    font-weight: 500;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 25%, rgba(255, 182, 207, 0.25) 0%, transparent 1.5%),
+      radial-gradient(circle at 85% 65%, rgba(212, 193, 240, 0.25) 0%, transparent 1.5%),
+      radial-gradient(circle at 30% 80%, rgba(184, 236, 208, 0.2) 0%, transparent 1.5%),
+      radial-gradient(circle at 60% 30%, rgba(255, 240, 168, 0.2) 0%, transparent 1.5%);
+    background-size: 240px 240px;
+    pointer-events: none;
+    z-index: 0;
+    animation: floatBg 20s ease-in-out infinite;
+  }
+
+  @keyframes floatBg {
+    0%, 100% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(-10px) translateX(5px); }
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* === ヘッダー === */
+  header {
+    text-align: center;
+    padding: 40px 16px 32px;
+  }
+
+  .sparkle {
+    display: inline-block;
+    color: var(--gold);
+    font-size: 22px;
+    animation: twinkle 2s ease-in-out infinite;
+  }
+  .sparkle:nth-child(2) { animation-delay: 0.5s; }
+  .sparkle:nth-child(3) { animation-delay: 1s; }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.4; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  h1.site-title {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: clamp(36px, 7vw, 56px);
+    color: var(--pink-deep);
+    line-height: 1.1;
+    margin: 14px 0 8px;
+    letter-spacing: 2px;
+    text-shadow: 2px 2px 0 white, 4px 4px 0 var(--pink-soft);
+  }
+
+  .tagline {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 11px;
+    color: var(--soft-text);
+    letter-spacing: 5px;
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+
+  .heart-divider {
+    margin: 20px auto;
+    color: var(--pink);
+    font-size: 12px;
+    letter-spacing: 12px;
+    padding-left: 12px;
+  }
+
+  .greet {
+    text-align: center;
+    font-size: 14px;
+    color: var(--soft-text);
+    line-height: 1.9;
+    margin-bottom: 32px;
+    padding: 0 12px;
+  }
+
+  /* === メニューグリッド === */
+  .menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+  }
+
+  .menu-card {
+    background: white;
+    border-radius: 24px;
+    padding: 24px 22px;
+    text-decoration: none;
+    color: var(--berry);
+    box-shadow:
+      0 2px 4px rgba(255, 143, 177, 0.12),
+      0 8px 24px rgba(255, 143, 177, 0.15);
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+    border: 2px solid white;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    animation: popIn 0.5s ease-out backwards;
+  }
+
+  .menu-card:nth-child(1) { animation-delay: 0.1s; }
+  .menu-card:nth-child(2) { animation-delay: 0.18s; }
+  .menu-card:nth-child(3) { animation-delay: 0.26s; }
+  .menu-card:nth-child(4) { animation-delay: 0.34s; }
+  .menu-card:nth-child(5) { animation-delay: 0.42s; }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.9) translateY(15px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .menu-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 100%;
+    background: linear-gradient(135deg, var(--card-bg, var(--pink-pale)) 0%, transparent 60%);
+    opacity: 0.6;
+    z-index: 0;
+  }
+
+  .menu-card::after {
+    content: '✦';
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    color: var(--gold);
+    font-size: 14px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 1;
+  }
+
+  .menu-card:hover {
+    transform: translateY(-6px);
+    box-shadow:
+      0 4px 8px rgba(238, 90, 133, 0.18),
+      0 16px 32px rgba(238, 90, 133, 0.25);
+  }
+
+  .menu-card:hover::after {
+    opacity: 1;
+    animation: twinkle 1s ease-in-out infinite;
+  }
+
+  .menu-icon {
+    font-size: 38px;
+    line-height: 1;
+    position: relative;
+    z-index: 1;
+  }
+
+  .menu-title {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 18px;
+    color: var(--pink-deep);
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .menu-desc {
+    font-size: 13px;
+    color: var(--soft-text);
+    line-height: 1.6;
+    position: relative;
+    z-index: 1;
+  }
+
+  .menu-arrow {
+    margin-top: 8px;
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 11px;
+    color: var(--pink-deep);
+    letter-spacing: 2px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .menu-card[data-bg="pink"]     { --card-bg: #ffe4ec; }
+  .menu-card[data-bg="lavender"] { --card-bg: #f0e0ff; }
+  .menu-card[data-bg="mint"]     { --card-bg: #d8f0e0; }
+  .menu-card[data-bg="cream"]    { --card-bg: #fff0d0; }
+  .menu-card[data-bg="sky"]      { --card-bg: #d8ecff; }
+
+  /* === フッター === */
+  footer {
+    text-align: center;
+    padding: 40px 16px 24px;
+    font-size: 11px;
+    color: var(--soft-text);
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  footer .heart {
+    color: var(--pink-deep);
+    margin: 0 6px;
+    animation: heartBeat 1.4s ease-in-out infinite;
+    display: inline-block;
+  }
+
+  @keyframes heartBeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+  }
+
+  footer .disclaimer {
+    margin-top: 8px;
+    font-size: 10px;
+    opacity: 0.75;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <span class="sparkle">✦</span>
+    <span class="sparkle">✧</span>
+    <span class="sparkle">✦</span>
+    <h1 class="site-title">My Pokémon Page</h1>
+    <div class="tagline">welcome to my place</div>
+    <div class="heart-divider">♡ ♡ ♡ ♡ ♡</div>
+  </header>
+
+  <p class="greet">
+    だいすきなポケモンのことを<br>
+    じぶんなりにまとめた、わたしの場所です ♡
+  </p>
+
+  <div class="menu">
+
+    <a href="pokemon_favorites.html" class="menu-card" data-bg="pink">
+      <div class="menu-icon">🎀</div>
+      <div class="menu-title">お気に入り図鑑</div>
+      <div class="menu-desc">ずっと大好きな7匹をプロフィールつきで紹介</div>
+      <div class="menu-arrow">VIEW →</div>
+    </a>
+
+    <a href="pokedex.html" class="menu-card" data-bg="lavender">
+      <div class="menu-icon">📕</div>
+      <div class="menu-title">ポケモン図鑑</div>
+      <div class="menu-desc">メジャーな40匹を検索・タイプ別に絞れる図鑑</div>
+      <div class="menu-arrow">VIEW →</div>
+    </a>
+
+    <a href="pokedex_app.html" class="menu-card" data-bg="mint">
+      <div class="menu-icon">📱</div>
+      <div class="menu-title">図鑑アプリ</div>
+      <div class="menu-desc">スマホアプリ風の図鑑。お気に入り保存もできるよ</div>
+      <div class="menu-arrow">OPEN →</div>
+    </a>
+
+    <a href="pokepoke_tier.html" class="menu-card" data-bg="cream">
+      <div class="menu-icon">🎴</div>
+      <div class="menu-title">ポケポケ Trade Tier</div>
+      <div class="menu-desc">ポケポケのトレードレートまとめ。詳細つき</div>
+      <div class="menu-arrow">CHECK →</div>
+    </a>
+
+    <a href="pokemon_blog.html" class="menu-card" data-bg="sky">
+      <div class="menu-icon">📰</div>
+      <div class="menu-title">ブログ</div>
+      <div class="menu-desc">ポケモンについて自由に書いてるブログ</div>
+      <div class="menu-arrow">READ →</div>
+    </a>
+
+  </div>
+
+</div>
+
+<footer>
+  <span class="heart">♡</span> Made with love by a fan <span class="heart">♡</span>
+  <div class="disclaimer">
+    Fan page / Not affiliated with Nintendo, Game Freak, Creatures Inc., or The Pokémon Company.<br>
+    Pokémon and all related media are © their respective owners.
+  </div>
+</footer>
+
+</body>
+</html>

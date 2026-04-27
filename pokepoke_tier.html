@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ポケポケ Trade Tier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink:        #ff8fb1;
+    --pink-deep:   #ee5a85;
+    --pink-soft:   #ffd6e3;
+    --pink-pale:   #ffe8ee;
+    --bg-pink:     #fff0f5;
+    --bg-cream:    #fffaf6;
+    --berry:       #5c3848;
+    --soft-text:   #8a6478;
+    --gold:        #f0c878;
+    --border:      #fbdce6;
+    --shadow:      0 2px 4px rgba(255, 143, 177, 0.12), 0 6px 16px rgba(255, 143, 177, 0.1);
+
+    --tier-s: #ff5577;
+    --tier-a: #ff8c66;
+    --tier-b: #f0bd55;
+    --tier-c: #88c97a;
+    --tier-d: #6cb6e0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(255, 182, 207, 0.5) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(212, 193, 240, 0.4) 0%, transparent 50%),
+      var(--bg-pink);
+    color: var(--berry);
+    line-height: 1.6;
+    min-height: 100vh;
+    font-weight: 500;
+  }
+
+  body.modal-open { overflow: hidden; }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 25%, rgba(255, 182, 207, 0.25) 0%, transparent 1.5%),
+      radial-gradient(circle at 85% 65%, rgba(212, 193, 240, 0.25) 0%, transparent 1.5%);
+    background-size: 240px 240px;
+    pointer-events: none;
+    z-index: 0;
+    animation: floatBg 20s ease-in-out infinite;
+  }
+
+  @keyframes floatBg {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* === ヘッダー === */
+  .header {
+    background: linear-gradient(135deg, var(--pink) 0%, var(--pink-deep) 100%);
+    color: white;
+    padding: 32px 0 28px;
+    text-align: center;
+    border-bottom: 6px dotted white;
+    position: relative;
+    z-index: 1;
+  }
+
+  .header h1 {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: clamp(28px, 5vw, 42px);
+    letter-spacing: 3px;
+    line-height: 1.1;
+    text-shadow: 2px 2px 0 rgba(238, 90, 133, 0.5);
+    margin-bottom: 4px;
+  }
+
+  .header .sub {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    opacity: 0.9;
+    margin-bottom: 12px;
+  }
+
+  .updated {
+    display: inline-block;
+    background: white;
+    color: var(--pink-deep);
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 11px;
+    padding: 6px 16px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 12px rgba(238, 90, 133, 0.25);
+  }
+
+  /* === タブ === */
+  .tabs {
+    background: white;
+    padding: 16px 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 4px 16px rgba(255, 143, 177, 0.1);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tabs-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .tab {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 13px;
+    padding: 9px 20px;
+    border-radius: 22px;
+    border: 2px solid var(--pink-soft);
+    background: white;
+    color: var(--soft-text);
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 1px;
+  }
+
+  .tab:hover { border-color: var(--pink); color: var(--berry); transform: translateY(-1px); }
+
+  .tab.active {
+    background: var(--pink-deep);
+    color: white;
+    border-color: var(--pink-deep);
+    box-shadow: 0 4px 12px rgba(238, 90, 133, 0.3);
+  }
+
+  /* === ティアテーブル === */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .tier-row {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    background: white;
+    border-radius: 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    border: 2px solid white;
+    animation: slideIn 0.4s ease-out backwards;
+  }
+
+  .tier-row:nth-child(1) { animation-delay: 0.05s; }
+  .tier-row:nth-child(2) { animation-delay: 0.1s; }
+  .tier-row:nth-child(3) { animation-delay: 0.15s; }
+  .tier-row:nth-child(4) { animation-delay: 0.2s; }
+  .tier-row:nth-child(5) { animation-delay: 0.25s; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .tier-label {
+    background: var(--tier-color);
+    color: white;
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.18);
+    letter-spacing: 1px;
+  }
+
+  .tier-cards {
+    padding: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    background: var(--bg-cream);
+  }
+
+  /* === カードチップ === */
+  .card-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: white;
+    border: 2px solid var(--pink-soft);
+    border-radius: 16px;
+    padding: 6px 14px 6px 6px;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--berry);
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+
+  .card-chip:hover {
+    transform: translateY(-2px);
+    border-color: var(--pink);
+    box-shadow: 0 4px 8px rgba(255, 143, 177, 0.25);
+  }
+
+  .card-chip:active { transform: translateY(0); }
+
+  .card-chip .icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--bg-pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: inset 0 -2px 4px rgba(0,0,0,0.06);
+  }
+
+  .card-chip .icon img {
+    width: 110%;
+    height: auto;
+  }
+
+  /* サポートカード用：作り込みアイコン（グラデ＋光沢） */
+  .card-chip .icon.supporter {
+    background: linear-gradient(135deg, var(--c1, var(--pink-soft)) 0%, var(--c2, var(--pink)) 100%);
+    color: white;
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 14px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    position: relative;
+    box-shadow:
+      inset 0 2px 4px rgba(255,255,255,0.4),
+      inset 0 -2px 4px rgba(0,0,0,0.1),
+      0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  /* キラッと光るハイライト */
+  .card-chip .icon.supporter::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    width: 12px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    filter: blur(2px);
+  }
+
+  .card-chip .badge {
+    background: var(--pink-deep);
+    color: white;
+    font-size: 9px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    font-weight: 700;
+    margin-left: 2px;
+  }
+
+  /* === 注意書き === */
+  .notice {
+    background: white;
+    border: 2px dashed var(--pink-soft);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin: 24px 0;
+    font-size: 13px;
+    color: var(--soft-text);
+    line-height: 1.8;
+  }
+
+  .notice strong { color: var(--pink-deep); font-weight: 700; }
+  .notice .heart { color: var(--pink-deep); margin: 0 4px; }
+
+  /* === フッター === */
+  footer {
+    text-align: center;
+    padding: 24px 16px 40px;
+    font-size: 11px;
+    color: var(--soft-text);
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  footer .heart { color: var(--pink-deep); margin: 0 6px; }
+
+  /* ===================== モーダル ===================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(238, 90, 133, 0.35);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    animation: backdropFade 0.25s ease-out;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  @keyframes backdropFade { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal {
+    background: white;
+    border-radius: 28px;
+    width: 100%;
+    max-width: 420px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 24px 64px rgba(238, 90, 133, 0.35);
+    animation: modalSlideUp 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    border: 3px solid white;
+  }
+
+  @keyframes modalSlideUp {
+    from { opacity: 0; transform: translateY(40px) scale(0.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid var(--pink-soft);
+    font-size: 16px;
+    color: var(--pink-deep);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    box-shadow: 0 2px 8px rgba(238, 90, 133, 0.2);
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  .modal-close:hover { transform: scale(1.1) rotate(90deg); background: var(--pink-pale); }
+
+  .modal-hero {
+    padding: 36px 24px 24px;
+    text-align: center;
+    border-radius: 24px 24px 0 0;
+    background: linear-gradient(135deg, var(--m-bg, var(--pink-pale)) 0%, white 100%);
+  }
+
+  .modal-icon-large {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--bg-pink);
+    box-shadow:
+      inset 0 -4px 8px rgba(0,0,0,0.08),
+      0 6px 20px rgba(238, 90, 133, 0.2);
+  }
+
+  .modal-icon-large img { width: 110%; height: auto; }
+
+  .modal-icon-large.supporter {
+    background: linear-gradient(135deg, var(--c1) 0%, var(--c2) 100%);
+    color: white;
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 44px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    position: relative;
+    box-shadow:
+      inset 0 4px 8px rgba(255,255,255,0.4),
+      inset 0 -4px 8px rgba(0,0,0,0.1),
+      0 6px 20px rgba(238, 90, 133, 0.2);
+  }
+
+  .modal-icon-large.supporter::before {
+    content: '';
+    position: absolute;
+    top: 14px;
+    left: 22px;
+    width: 28px;
+    height: 14px;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    filter: blur(4px);
+  }
+
+  .modal-name {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 24px;
+    color: var(--berry);
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+
+  .modal-tags {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .modal-tier-tag {
+    background: var(--tier-color);
+    color: white;
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 12px;
+    padding: 4px 14px;
+    border-radius: 14px;
+    letter-spacing: 1px;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.2);
+  }
+
+  .modal-rarity-tag {
+    background: var(--pink-deep);
+    color: white;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 14px;
+    font-weight: 700;
+  }
+
+  .modal-body { padding: 8px 24px 28px; }
+
+  .modal-section {
+    margin-top: 20px;
+  }
+
+  .modal-section-title {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 11px;
+    color: var(--pink-deep);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .modal-section-title::before {
+    content: '♡';
+    font-size: 14px;
+    color: var(--pink);
+  }
+
+  .modal-text {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--berry);
+    background: var(--bg-cream);
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 2px dashed var(--pink-soft);
+  }
+
+  .modal-data-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 13px;
+  }
+
+  .modal-data-row:last-child { border-bottom: none; }
+
+  .modal-data-row .key {
+    color: var(--soft-text);
+    font-weight: 700;
+  }
+
+  .modal-data-row .val {
+    color: var(--berry);
+    font-weight: 700;
+  }
+
+  /* モバイル */
+  @media (max-width: 600px) {
+    .tier-row { grid-template-columns: 56px 1fr; }
+    .tier-label { font-size: 26px; }
+    .tier-cards { padding: 10px; gap: 6px; }
+    .card-chip { font-size: 12px; padding: 5px 12px 5px 5px; }
+    .card-chip .icon { width: 34px; height: 34px; }
+    .modal { max-width: 100%; max-height: 95vh; border-radius: 24px; }
+    .modal-name { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <h1>ポケポケ</h1>
+  <div class="sub">TRADE TIER LIST</div>
+  <div class="updated">最終更新 ・ 2026.04.27</div>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-inner" id="tabs"></div>
+</nav>
+
+<main class="container">
+  <div id="tier-list"></div>
+
+  <div class="notice">
+    <strong>📝 ご注意</strong><br>
+    このティア表は <strong>2026年4月時点のコミュニティ参考値</strong> をもとに作成しています。<br>
+    ポケポケのトレードレートは <strong>新パック実装・環境変化で大きく変動</strong> するため、実際のトレードでは最新の掲示板や攻略サイトの情報を確認してください<span class="heart">♡</span><br><br>
+    💡 <strong>カードをタップ</strong>すると詳細が見れます。
+  </div>
+</main>
+
+<!-- モーダル -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modal-close" aria-label="閉じる">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<footer>
+  <span class="heart">♡</span> Fan-made tier list / Not affiliated with The Pokémon Company / Creatures Inc. <span class="heart">♡</span>
+</footer>
+
+<script>
+// ============================================================
+// ★編集ポイント：ティアデータ
+//
+// 各カードのフィールド:
+//   name:    カード名（必須）
+//   note:    モーダルに表示する説明文（必須）
+//   pack:    収録パック名（任意・モーダルに表示）
+//   badge:   '★2'などのバッジ表示（任意）
+//
+//   [画像の指定 - 以下のいずれかを使う]
+//   image:   画像URL（自分でスクショ等を用意した場合）← 最優先
+//   pokemon: 図鑑番号（PokéAPIから画像取得）
+//   shiny:   true で色違いスプライト（pokemonと併用）
+//   initial + c1 + c2: 文字アイコン（グラデ色2つ）
+// ============================================================
+const CATEGORIES = [
+  { id: 'supporter', label: '★2 サポート', icon: '🃏' },
+  { id: 'pokemon',   label: '★2 ポケモン', icon: '✨' },
+  { id: 'shiny',     label: '色違い ex',   icon: '🌈' },
+];
+
+const TIERS = [
+  { key: 'S', color: 'var(--tier-s)' },
+  { key: 'A', color: 'var(--tier-a)' },
+  { key: 'B', color: 'var(--tier-b)' },
+  { key: 'C', color: 'var(--tier-c)' },
+  { key: 'D', color: 'var(--tier-d)' },
+];
+
+const TIER_DATA = {
+  // ============================================================
+  // ★2 サポート（文字アイコン＋自分で画像も追加可能）
+  // ============================================================
+  supporter: {
+    S: [
+      { name:'博士の研究', initial:'博', c1:'#ff5577', c2:'#cc3055', badge:'★2',
+        pack:'ハイクラスパックex',
+        note:'全デッキで採用される最高クラスの汎用トレーナーズ。期間限定パックで入手手段が限られるため、トレード需要は最大級。' },
+      { name:'アカギ', initial:'ア', c1:'#7a5fb8', c2:'#5a3f98', badge:'★2',
+        pack:'ハイクラスパックex',
+        note:'強力な妨害効果を持つ人気サポート。多くの環境デッキで採用されトレードレートも高い。' },
+    ],
+    A: [
+      { name:'リーリエ', initial:'リ', c1:'#ffd060', c2:'#f0a040', badge:'★2',
+        pack:'ハイクラスパックex',
+        note:'ハイクラスパックex限定の希少カード。イラスト人気と希少性から高い需要を維持。' },
+      { name:'モノマネむすめ', initial:'モ', c1:'#ee99cc', c2:'#cc6699', badge:'★2',
+        note:'汎用効果でデッキ採用率が高い人気サポート。' },
+      { name:'ナツメ', initial:'ナ', c1:'#b890e0', c2:'#9060c0', badge:'★2',
+        note:'安定して需要があるサポートカード。コミュニティでの人気も高い。' },
+      { name:'カイ', initial:'カ', c1:'#88c0e8', c2:'#5090c8', badge:'★2',
+        note:'近年トレードレートが上昇傾向にある注目サポート。' },
+    ],
+    B: [
+      { name:'ルチア', initial:'ル', c1:'#88d8c0', c2:'#50b090', badge:'★2',
+        note:'B帯の中で安定した人気を持つサポートカード。' },
+      { name:'カスミ', initial:'カ', c1:'#ffaa55', c2:'#dd7733', badge:'★2',
+        note:'シリーズ経典のサポート。中堅レートで安定したトレード需要。' },
+      { name:'ナンジャモ', initial:'ナ', c1:'#ffcc66', c2:'#dd9933', badge:'★2',
+        note:'環境次第で評価が変動するサポートカード。' },
+      { name:'コトネ', initial:'コ', c1:'#ff9999', c2:'#dd6666', badge:'★2',
+        note:'コミュニティで人気が出てきている上昇傾向のカード。' },
+    ],
+    C: [
+      { name:'セレナ', initial:'セ', c1:'#ffb0b0', c2:'#dd7777',
+        note:'汎用サポートカード。一定のトレード需要あり。' },
+      { name:'シトロン', initial:'シ', c1:'#ffe080', c2:'#cca040',
+        note:'汎用サポートカード。' },
+      { name:'イリマ', initial:'イ', c1:'#ffc090', c2:'#cc8050',
+        note:'汎用サポートカード。' },
+      { name:'ポケモン通信', initial:'通', c1:'#a8d8e8', c2:'#6090b0',
+        note:'グッズ系の汎用カード。デッキ構築での需要がある。' },
+    ],
+    D: [
+      { name:'その他 ★2 サポート', initial:'?', c1:'#cccccc', c2:'#999999',
+        note:'上記以外の★2サポートカード。需要は環境やイラスト人気によって変動。' },
+    ],
+  },
+
+  // ============================================================
+  // ★2 ポケモン（環境デッキの主力ex）
+  // ============================================================
+  pokemon: {
+    S: [
+      { name:'ピカチュウex', pokemon:25, badge:'★2',
+        note:'シリーズの顔として常に高い人気を持つでんきタイプex。' },
+      { name:'リザードンex', pokemon:6, badge:'★2',
+        note:'ほのおタイプの代表的なex。デッキ性能と人気を兼ね備える。' },
+    ],
+    A: [
+      { name:'ミュウツーex', pokemon:150, badge:'★2',
+        note:'伝説のエスパーex。安定した人気とデッキ採用率を持つ。' },
+      { name:'パルキアex', pokemon:484, badge:'★2',
+        note:'みず・ドラゴンタイプの強力なex。' },
+      { name:'ライコウex', pokemon:243, badge:'★2',
+        note:'でんきタイプの主力ex。' },
+      { name:'カイリューex', pokemon:149, badge:'★2',
+        note:'ドラゴンタイプの人気ex。' },
+    ],
+    B: [
+      { name:'ゲッコウガex', pokemon:658, badge:'★2',
+        note:'みず・あくタイプのex。デッキ性能で評価される。' },
+      { name:'ルカリオex', pokemon:448, badge:'★2',
+        note:'かくとう・はがねタイプの人気ex。' },
+      { name:'ガブリアスex', pokemon:445, badge:'★2',
+        note:'ドラゴン・じめんタイプの実用的なex。' },
+      { name:'サーナイトex', pokemon:282, badge:'★2',
+        note:'エスパー・フェアリータイプのex。イラスト人気も高い。' },
+    ],
+    C: [
+      { name:'シャワーズex', pokemon:134, badge:'★2',
+        note:'ブイズ系のみずex。コレクション人気あり。' },
+      { name:'ブースターex', pokemon:136, badge:'★2',
+        note:'ブイズ系のほのおex。' },
+      { name:'ニンフィアex', pokemon:700, badge:'★2',
+        note:'ブイズ系のフェアリーex。イラスト人気が高い。' },
+    ],
+    D: [
+      { name:'その他 ★2 ポケモン', initial:'?', c1:'#cccccc', c2:'#999999',
+        note:'上記以外の★2ポケモンex。環境変化で評価が変わる。' },
+    ],
+  },
+
+  // ============================================================
+  // 色違い ex（ひかりのすな3万必要）
+  // ============================================================
+  shiny: {
+    S: [
+      { name:'スイクン (色)', pokemon:245, shiny:true,
+        note:'色違いexの中で特に人気が高く、博士の研究と並ぶレートとされる。' },
+    ],
+    A: [
+      { name:'シャワーズ (色)', pokemon:134, shiny:true,
+        note:'ブイズ系の色違い。コレクター需要が高い。' },
+      { name:'サンダース (色)', pokemon:135, shiny:true,
+        note:'ブイズ系の色違い。コレクター需要が高い。' },
+      { name:'ブースター (色)', pokemon:136, shiny:true,
+        note:'ブイズ系の色違い。コレクター需要が高い。' },
+      { name:'エーフィ (色)', pokemon:196, shiny:true,
+        note:'ブイズ系の色違い。コレクター需要が高い。' },
+      { name:'ブラッキー (色)', pokemon:197, shiny:true,
+        note:'ブイズ系の色違い。コレクター需要が高い。' },
+      { name:'ニンフィア (色)', pokemon:700, shiny:true,
+        note:'ブイズ系の色違い。コレクター需要が高い。' },
+    ],
+    B: [
+      { name:'赤いギャラドス', pokemon:130, shiny:true,
+        note:'シリーズを通して伝統的に人気の色違い。' },
+      { name:'金のコイキング', pokemon:129, shiny:true,
+        note:'コレクター人気が高い金色の色違い。' },
+      { name:'リーフィア (色)', pokemon:470, shiny:true,
+        note:'ブイズ系の色違い。' },
+      { name:'グレイシア (色)', pokemon:471, shiny:true,
+        note:'ブイズ系の色違い。' },
+    ],
+    C: [
+      { name:'リザードン (色)', pokemon:6, shiny:true,
+        note:'人気ポケモンの色違い。' },
+      { name:'カメックス (色)', pokemon:9, shiny:true,
+        note:'御三家最終進化の色違い。' },
+      { name:'カイリュー (色)', pokemon:149, shiny:true,
+        note:'ドラゴンタイプの色違い。' },
+    ],
+    D: [
+      { name:'ミュウ (色)', pokemon:151, shiny:true,
+        note:'D帯の中では頭一つ抜けて評価されている色違い。' },
+      { name:'その他 色違い', initial:'?', c1:'#cccccc', c2:'#999999',
+        note:'上記以外の色違いex。' },
+    ],
+  },
+};
+
+let activeCategory = 'supporter';
+
+function spriteUrl(no, shiny) {
+  const path = shiny ? 'shiny/' : '';
+  return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${path}${no}.png`;
+}
+
+function renderTabs() {
+  const container = document.getElementById('tabs');
+  container.innerHTML = CATEGORIES.map(c => `
+    <button class="tab ${c.id === activeCategory ? 'active' : ''}" data-cat="${c.id}">
+      ${c.icon} ${c.label}
+    </button>
+  `).join('');
+
+  container.addEventListener('click', e => {
+    const btn = e.target.closest('.tab');
+    if (!btn) return;
+    activeCategory = btn.dataset.cat;
+    container.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+    renderTierList();
+  });
+}
+
+// アイコンHTML生成（共通化）
+function buildIcon(card, isLarge) {
+  const sizeClass = isLarge ? 'modal-icon-large' : 'icon';
+  // 1) 自分で画像URLを指定した場合
+  if (card.image) {
+    return `<div class="${sizeClass}"><img src="${card.image}" alt="${card.name}" loading="lazy"></div>`;
+  }
+  // 2) ポケモン番号を指定した場合（PokéAPI）
+  if (card.pokemon !== undefined) {
+    return `<div class="${sizeClass}"><img src="${spriteUrl(card.pokemon, card.shiny)}" alt="${card.name}" loading="lazy"></div>`;
+  }
+  // 3) 文字アイコン（グラデ＋光沢）
+  return `<div class="${sizeClass} supporter" style="--c1:${card.c1};--c2:${card.c2}">${card.initial}</div>`;
+}
+
+function renderCardChip(card, tierKey) {
+  return `
+    <div class="card-chip" data-card="${encodeURIComponent(JSON.stringify({...card, tier: tierKey}))}">
+      ${buildIcon(card, false)}
+      ${card.name}
+      ${card.badge ? `<span class="badge">${card.badge}</span>` : ''}
+    </div>
+  `;
+}
+
+function renderTierList() {
+  const container = document.getElementById('tier-list');
+  const data = TIER_DATA[activeCategory];
+
+  container.innerHTML = TIERS.map(tier => {
+    const cards = data[tier.key] || [];
+    return `
+      <div class="tier-row">
+        <div class="tier-label" style="--tier-color:${tier.color}">${tier.key}</div>
+        <div class="tier-cards">
+          ${cards.map(c => renderCardChip(c, tier.key)).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ===================== モーダル =====================
+const modalBackdrop = document.getElementById('modal-backdrop');
+const modalContent = document.getElementById('modal-content');
+
+function openModal(card) {
+  const tier = TIERS.find(t => t.key === card.tier);
+  const tierColor = tier ? tier.color : 'var(--pink-deep)';
+  const bgPale = card.c1 ? `${card.c1}30` : 'var(--pink-pale)';
+
+  // 大アイコン用にクラス調整
+  let largeIconHtml;
+  if (card.image) {
+    largeIconHtml = `<div class="modal-icon-large"><img src="${card.image}" alt="${card.name}"></div>`;
+  } else if (card.pokemon !== undefined) {
+    largeIconHtml = `<div class="modal-icon-large"><img src="${spriteUrl(card.pokemon, card.shiny)}" alt="${card.name}"></div>`;
+  } else {
+    largeIconHtml = `<div class="modal-icon-large supporter" style="--c1:${card.c1};--c2:${card.c2}">${card.initial}</div>`;
+  }
+
+  modalContent.innerHTML = `
+    <div class="modal-hero" style="--m-bg:${bgPale}">
+      ${largeIconHtml}
+      <div class="modal-name">${card.name}</div>
+      <div class="modal-tags">
+        <span class="modal-tier-tag" style="--tier-color:${tierColor}">${card.tier} TIER</span>
+        ${card.badge ? `<span class="modal-rarity-tag">${card.badge}</span>` : ''}
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-title">DESCRIPTION</div>
+        <div class="modal-text">${card.note || '-'}</div>
+      </div>
+      ${card.pack ? `
+        <div class="modal-section">
+          <div class="modal-section-title">PACK</div>
+          <div class="modal-data-row">
+            <span class="key">収録パック</span>
+            <span class="val">${card.pack}</span>
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+
+  modalBackdrop.classList.add('open');
+  document.body.classList.add('modal-open');
+}
+
+function closeModal() {
+  modalBackdrop.classList.remove('open');
+  document.body.classList.remove('modal-open');
+}
+
+// カードクリック
+document.getElementById('tier-list').addEventListener('click', e => {
+  const chip = e.target.closest('.card-chip');
+  if (!chip) return;
+  try {
+    const card = JSON.parse(decodeURIComponent(chip.dataset.card));
+    openModal(card);
+  } catch (err) {
+    console.error('Card data parse error:', err);
+  }
+});
+
+document.getElementById('modal-close').addEventListener('click', closeModal);
+modalBackdrop.addEventListener('click', e => {
+  if (e.target === modalBackdrop) closeModal();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) closeModal();
+});
+
+// 初期化
+renderTabs();
+renderTierList();
+</script>
+
+</body>
+</html>

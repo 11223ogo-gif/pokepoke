@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pokémon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hachi+Maru+Pop&family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink:        #ff8fb1;
+    --pink-deep:   #ee5a85;
+    --pink-soft:   #ffd6e3;
+    --pink-pale:   #ffe8ee;
+    --bg-pink:     #fff0f5;
+    --bg-cream:    #fffaf6;
+    --lavender:    #e0d4f5;
+    --berry:       #5c3848;
+    --soft-text:   #8a6478;
+    --gold:        #f0c878;
+    --border:      #fbdce6;
+    --shadow:      0 2px 4px rgba(255, 143, 177, 0.12), 0 6px 16px rgba(255, 143, 177, 0.1);
+    --shadow-hover:0 4px 8px rgba(238, 90, 133, 0.18), 0 14px 28px rgba(238, 90, 133, 0.15);
+  }
+
+  /* タイプカラー（少し優しめのトーン） */
+  .t-normal   { --tc: #c8c5a8; }
+  .t-fire     { --tc: #ff9966; }
+  .t-water    { --tc: #82aff5; }
+  .t-electric { --tc: #f5d860; }
+  .t-grass    { --tc: #8cc775; }
+  .t-ice      { --tc: #9ee0e0; }
+  .t-fighting { --tc: #d36055; }
+  .t-poison   { --tc: #b86bb8; }
+  .t-ground   { --tc: #e5c884; }
+  .t-flying   { --tc: #b3a4ee; }
+  .t-psychic  { --tc: #ff85a8; }
+  .t-bug      { --tc: #b8c450; }
+  .t-rock     { --tc: #c9b063; }
+  .t-ghost    { --tc: #8e75a8; }
+  .t-dragon   { --tc: #8a5cf0; }
+  .t-dark     { --tc: #8c7468; }
+  .t-steel    { --tc: #c4c4dd; }
+  .t-fairy    { --tc: #f5b5cc; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(255, 182, 207, 0.5) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(212, 193, 240, 0.4) 0%, transparent 50%),
+      var(--bg-pink);
+    color: var(--berry);
+    line-height: 1.6;
+    min-height: 100vh;
+    font-weight: 500;
+  }
+
+  body.modal-open { overflow: hidden; }
+
+  /* ふわふわ装飾 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 25%, rgba(255, 182, 207, 0.25) 0%, transparent 1.5%),
+      radial-gradient(circle at 85% 65%, rgba(212, 193, 240, 0.25) 0%, transparent 1.5%),
+      radial-gradient(circle at 35% 75%, rgba(255, 240, 168, 0.2) 0%, transparent 1.5%);
+    background-size: 240px 240px;
+    pointer-events: none;
+    z-index: 0;
+    animation: floatBg 20s ease-in-out infinite;
+  }
+
+  @keyframes floatBg {
+    0%, 100% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(-10px) translateX(5px); }
+  }
+
+  /* === ヘッダー === */
+  .header {
+    background: linear-gradient(135deg, var(--pink) 0%, var(--pink-deep) 100%);
+    color: white;
+    padding: 28px 0 0;
+    position: relative;
+    border-bottom: 6px dotted white;
+    z-index: 1;
+  }
+
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .logo { display: flex; align-items: center; gap: 16px; }
+
+  /* ピンクのモンスターボール */
+  .pokeball {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, var(--pink-deep) 0%, var(--pink-deep) 50%, white 50%, white 100%);
+    border: 3px solid white;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(238, 90, 133, 0.4);
+    animation: bobBall 3s ease-in-out infinite;
+  }
+
+  @keyframes bobBall {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-4px) rotate(8deg); }
+  }
+
+  .pokeball::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 14px;
+    height: 14px;
+    background: white;
+    border: 3px solid var(--pink-deep);
+    border-radius: 50%;
+  }
+
+  .title-block h1 {
+    font-family: 'Hachi Maru Pop', cursive;
+    font-weight: 400;
+    font-size: 38px;
+    letter-spacing: 2px;
+    line-height: 1;
+    text-shadow: 2px 2px 0 rgba(238, 90, 133, 0.5);
+  }
+
+  .title-block .sub {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 11px;
+    color: white;
+    opacity: 0.9;
+    letter-spacing: 4px;
+    margin-top: 6px;
+    text-transform: uppercase;
+  }
+
+  .stats {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 14px;
+    color: var(--pink-deep);
+    letter-spacing: 1px;
+    background: white;
+    padding: 10px 18px;
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(238, 90, 133, 0.25);
+    border: 2px solid white;
+  }
+
+  .stats .num {
+    color: var(--pink-deep);
+    font-weight: bold;
+    font-size: 16px;
+  }
+
+  .stats .heart {
+    color: var(--pink-deep);
+    margin: 0 6px;
+    animation: heartBeat 1.4s ease-in-out infinite;
+    display: inline-block;
+  }
+
+  @keyframes heartBeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+  }
+
+  /* === コントロール === */
+  .controls {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 20px 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 4px 16px rgba(255, 143, 177, 0.1);
+  }
+
+  .controls-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+  .search-row { display: flex; gap: 12px; margin-bottom: 16px; }
+
+  .search-input {
+    flex: 1;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    padding: 12px 18px;
+    border: 2px solid var(--pink-soft);
+    border-radius: 24px;
+    background: var(--bg-pink);
+    transition: all 0.2s;
+    outline: none;
+    color: var(--berry);
+  }
+
+  .search-input:focus {
+    border-color: var(--pink);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(255, 143, 177, 0.15);
+  }
+
+  .search-input::placeholder { color: #c8a8b8; }
+
+  .clear-btn {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 12px;
+    padding: 10px 22px;
+    background: white;
+    color: var(--pink-deep);
+    border: 2px solid var(--pink-soft);
+    border-radius: 24px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 1px;
+  }
+
+  .clear-btn:hover {
+    background: var(--pink-pale);
+    border-color: var(--pink);
+    transform: translateY(-1px);
+  }
+
+  .type-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .type-chip {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 7px 16px;
+    border-radius: 20px;
+    border: 2px solid var(--pink-soft);
+    background: white;
+    color: var(--soft-text);
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.5px;
+  }
+
+  .type-chip:hover {
+    border-color: var(--pink);
+    color: var(--berry);
+    transform: translateY(-1px);
+  }
+
+  .type-chip.active {
+    background: var(--tc, var(--pink-deep));
+    color: white;
+    border-color: var(--tc, var(--pink-deep));
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+  }
+
+  .type-chip.all-chip { background: var(--pink-deep); color: white; border-color: var(--pink-deep); }
+  .type-chip.all-chip:not(.active) { background: white; color: var(--pink-deep); border-color: var(--pink-soft); }
+
+  /* === グリッド === */
+  .grid-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .pokemon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 18px;
+  }
+
+  .pokemon-card {
+    background: white;
+    border-radius: 22px;
+    padding: 18px 12px 16px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    transition: all 0.25s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    border: 2px solid white;
+  }
+
+  .pokemon-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 60%;
+    background: linear-gradient(180deg, var(--card-bg, var(--pink-pale)) 0%, transparent 100%);
+    opacity: 0.7;
+    z-index: 0;
+  }
+
+  .pokemon-card::after {
+    content: '✦';
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    color: var(--gold);
+    font-size: 12px;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 1;
+  }
+
+  .pokemon-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .pokemon-card:hover::after { opacity: 1; }
+
+  .card-num {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 11px;
+    color: var(--soft-text);
+    letter-spacing: 1px;
+    z-index: 1;
+  }
+
+  .card-img {
+    width: 100%;
+    height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-img img {
+    max-height: 100%;
+    max-width: 90%;
+    transition: transform 0.25s;
+  }
+
+  .pokemon-card:hover .card-img img { transform: scale(1.1); }
+
+  .card-name {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 15px;
+    color: var(--berry);
+    margin-bottom: 8px;
+    line-height: 1.2;
+    position: relative;
+    z-index: 1;
+    letter-spacing: 0.5px;
+  }
+
+  .card-types {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-type {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: var(--tc);
+    color: white;
+    letter-spacing: 0.5px;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.15);
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--soft-text);
+    font-size: 16px;
+  }
+
+  .no-results .emoji { font-size: 48px; margin-bottom: 16px; display: block; }
+
+  footer {
+    text-align: center;
+    padding: 32px 16px 40px;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--soft-text);
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  footer .heart { color: var(--pink-deep); margin: 0 6px; }
+
+  .pokemon-card { animation: fadeIn 0.4s ease-out backwards; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===================== モーダル ===================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(238, 90, 133, 0.35);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    animation: backdropFade 0.25s ease-out;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  @keyframes backdropFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal {
+    background: white;
+    border-radius: 28px;
+    width: 100%;
+    max-width: 460px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 24px 64px rgba(238, 90, 133, 0.35);
+    animation: modalSlideUp 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    border: 3px solid white;
+  }
+
+  @keyframes modalSlideUp {
+    from { opacity: 0; transform: translateY(40px) scale(0.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid var(--pink-soft);
+    font-size: 16px;
+    color: var(--pink-deep);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    box-shadow: 0 2px 8px rgba(238, 90, 133, 0.2);
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  .modal-close:hover {
+    transform: scale(1.1) rotate(90deg);
+    background: var(--pink-pale);
+  }
+
+  .modal-hero {
+    background: linear-gradient(135deg, var(--m-color, var(--pink-pale)) 0%, white 100%);
+    padding: 36px 24px 24px;
+    text-align: center;
+    border-radius: 24px 24px 0 0;
+    position: relative;
+  }
+
+  .modal-num {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 14px;
+    color: var(--soft-text);
+    letter-spacing: 2px;
+  }
+
+  .modal-image {
+    width: 220px;
+    height: 220px;
+    margin: 8px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, rgba(255,255,255,0.6) 0%, transparent 70%);
+    animation: bob 3s ease-in-out infinite;
+  }
+
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .modal-image img { max-width: 100%; max-height: 100%; }
+
+  .modal-name {
+    font-family: 'Hachi Maru Pop', cursive;
+    font-weight: 400;
+    font-size: 36px;
+    color: var(--pink-deep);
+    margin: 4px 0 14px;
+    letter-spacing: 1px;
+  }
+
+  .modal-types {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .modal-type {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 16px;
+    border-radius: 16px;
+    background: var(--tc);
+    color: white;
+    letter-spacing: 1px;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.15);
+  }
+
+  .modal-body { padding: 24px; }
+
+  .modal-data {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .data-cell {
+    background: var(--bg-pink);
+    padding: 14px 8px;
+    border-radius: 16px;
+    text-align: center;
+    border: 2px solid var(--border);
+  }
+
+  .data-label {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 10px;
+    color: var(--pink-deep);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .data-value {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 18px;
+    color: var(--berry);
+  }
+
+  .data-value .unit {
+    font-size: 11px;
+    color: var(--soft-text);
+    margin-left: 2px;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+  }
+
+  .modal-section-title {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 11px;
+    color: var(--pink-deep);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .modal-section-title::before {
+    content: '♡';
+    font-size: 14px;
+    color: var(--pink);
+  }
+
+  .modal-description {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--berry);
+    background: var(--bg-cream);
+    padding: 18px;
+    border-radius: 16px;
+    border: 2px dashed var(--pink-soft);
+  }
+
+  /* モバイル */
+  @media (max-width: 600px) {
+    .header-inner { flex-direction: column; align-items: flex-start; }
+    .stats { font-size: 13px; }
+    .pokemon-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+    .card-img { height: 90px; }
+    .card-name { font-size: 13px; }
+    .modal { max-width: 100%; max-height: 95vh; border-radius: 24px; }
+    .modal-image { width: 180px; height: 180px; }
+    .modal-name { font-size: 30px; }
+    .title-block h1 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="pokeball"></div>
+      <div class="title-block">
+        <h1>Pokémon</h1>
+      </div>
+    </div>
+    <div class="stats">
+      <span class="num" id="visible-count">0</span><span class="heart">♡</span><span class="num" id="total-count">0</span> 匹
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="search-row">
+      <input type="text" id="search" class="search-input" placeholder="名前・図鑑番号で検索（例：ピカチュウ、25）">
+      <button class="clear-btn" id="clear">CLEAR</button>
+    </div>
+    <div class="type-filters" id="type-filters"></div>
+  </div>
+</div>
+
+<main class="grid-container">
+  <div class="pokemon-grid" id="grid"></div>
+  <div class="no-results" id="no-results" style="display:none;">
+    <span class="emoji">🔍</span>
+    該当するポケモンが見つかりませんでした
+  </div>
+</main>
+
+<!-- モーダル -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modal-close" aria-label="閉じる">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<footer>
+  <span class="heart">♡</span> Fan-made Pokédex / Not affiliated with The Pokémon Company <span class="heart">♡</span>
+</footer>
+
+<script>
+// =====================================================
+// ★編集ポイント：ポケモンデータ
+// 各項目: no, name, types, height(m), weight(kg), gen(世代), desc(説明)
+// =====================================================
+const POKEMONS = [
+  { no:1,   name:'フシギダネ',   types:['grass','poison'],    height:0.7, weight:6.9,   gen:1, desc:'カントー地方で最初のパートナーとして選べるくさタイプ。背中の種から栄養を吸収して成長する。フシギソウへ進化する。' },
+  { no:4,   name:'ヒトカゲ',     types:['fire'],              height:0.6, weight:8.5,   gen:1, desc:'カントー地方で最初のパートナーとして選べるほのおタイプ。しっぽの炎は感情と健康状態を表すとされる。リザードへ進化する。' },
+  { no:6,   name:'リザードン',   types:['fire','flying'],     height:1.7, weight:90.5,  gen:1, desc:'ヒトカゲの最終進化形。空を飛びながら口から強力な炎を吐く。メガシンカX・Y、キョダイマックスを持つ人気のポケモン。' },
+  { no:7,   name:'ゼニガメ',     types:['water'],             height:0.5, weight:9.0,   gen:1, desc:'カントー地方で最初のパートナーとして選べるみずタイプ。甲羅で身を守り、口から水を発射する。カメールへ進化する。' },
+  { no:9,   name:'カメックス',   types:['water'],             height:1.6, weight:85.5,  gen:1, desc:'ゼニガメの最終進化形。背中の砲台から強力な水流を発射する。メガシンカ、キョダイマックスを持つ。' },
+  { no:25,  name:'ピカチュウ',   types:['electric'],          height:0.4, weight:6.0,   gen:1, desc:'シリーズを代表するでんきタイプ。両頬の電気袋に電気を蓄え、放電して攻撃する。ピチューから進化し、ライチュウへ進化する。' },
+  { no:39,  name:'プリン',       types:['normal','fairy'],    height:0.5, weight:5.5,   gen:1, desc:'ノーマル・フェアリータイプ。眠気を誘う子守唄「うたう」が代表的な技。プクリンへ進化する。' },
+  { no:94,  name:'ゲンガー',     types:['ghost','poison'],    height:1.5, weight:40.5,  gen:1, desc:'ゴースト・どくタイプ。ゴーストが通信交換することで進化する。メガシンカ、キョダイマックスを持つ人気ポケモン。' },
+  { no:130, name:'ギャラドス',   types:['water','flying'],    height:6.5, weight:235.0, gen:1, desc:'みず・ひこうタイプ。コイキングがレベル20で進化する姿。獰猛な性格で破壊力に優れる。メガシンカを持つ。' },
+  { no:131, name:'ラプラス',     types:['water','ice'],       height:2.5, weight:220.0, gen:1, desc:'みず・こおりタイプ。穏やかで賢い性格を持ち、人を背に乗せて海を渡るとされる。キョダイマックスを持つ。' },
+  { no:133, name:'イーブイ',     types:['normal'],            height:0.3, weight:6.5,   gen:1, desc:'不安定な遺伝子を持つことで知られ、複数の進化形を持つ。現在8種類の進化形（ブイズ）が存在する。' },
+  { no:134, name:'シャワーズ',   types:['water'],             height:1.0, weight:29.0,  gen:1, desc:'みずタイプ。みずのいしを使うことでイーブイから進化する。水中での生活に適応している。' },
+  { no:135, name:'サンダース',   types:['electric'],          height:0.8, weight:24.5,  gen:1, desc:'でんきタイプ。かみなりのいしを使うことでイーブイから進化する。素早さに優れた性能を持つ。' },
+  { no:136, name:'ブースター',   types:['fire'],              height:0.9, weight:25.0,  gen:1, desc:'ほのおタイプ。ほのおのいしを使うことでイーブイから進化する。体内の炎の袋で熱を生み出す。' },
+  { no:143, name:'カビゴン',     types:['normal'],            height:2.1, weight:460.0, gen:1, desc:'ノーマルタイプ。一日のほとんどを食べることと寝ることに費やす大食漢。キョダイマックスの姿を持つ。' },
+  { no:149, name:'カイリュー',   types:['dragon','flying'],   height:2.2, weight:210.0, gen:1, desc:'ドラゴン・ひこうタイプ。ハクリューがレベル55で進化する姿。優しい性格で知られる。' },
+  { no:150, name:'ミュウツー',   types:['psychic'],           height:2.0, weight:122.0, gen:1, desc:'エスパータイプの伝説のポケモン。ミュウの遺伝子から人工的に作り出された存在とされる。メガシンカX・Yを持つ。' },
+  { no:151, name:'ミュウ',       types:['psychic'],           height:0.4, weight:4.0,   gen:1, desc:'エスパータイプの幻のポケモン。すべてのポケモンの祖先とされ、あらゆるわざマシンの技を覚えることができる。' },
+  { no:155, name:'ヒノアラシ',   types:['fire'],              height:0.5, weight:7.9,   gen:2, desc:'ジョウト地方で最初のパートナーとして選べるほのおタイプ。背中の炎で身を守る。マグマラシへ進化する。' },
+  { no:172, name:'ピチュー',     types:['electric'],          height:0.3, weight:2.0,   gen:2, desc:'でんきタイプのベイビィポケモン。なつき度を上げてレベルアップするとピカチュウへ進化する。電気の制御が未熟。' },
+  { no:196, name:'エーフィ',     types:['psychic'],           height:0.9, weight:26.5,  gen:2, desc:'エスパータイプ。なつき度を高めた状態で昼間にレベルアップするとイーブイから進化する。額の宝玉でサイコパワーを増幅させる。' },
+  { no:197, name:'ブラッキー',   types:['dark'],              height:1.0, weight:27.0,  gen:2, desc:'あくタイプ。なつき度を高めた状態で夜にレベルアップするとイーブイから進化する。月光を浴びると体の輪が光る。' },
+  { no:249, name:'ルギア',       types:['psychic','flying'],  height:5.2, weight:216.0, gen:2, desc:'エスパー・ひこうタイプの伝説のポケモン。海の底に住み、嵐を鎮める力を持つとされる。' },
+  { no:250, name:'ホウオウ',     types:['fire','flying'],     height:3.8, weight:199.0, gen:2, desc:'ほのお・ひこうタイプの伝説のポケモン。虹色の翼を持ち、見た者には幸せが訪れるとされる。' },
+  { no:282, name:'サーナイト',   types:['psychic','fairy'],   height:1.6, weight:48.4,  gen:3, desc:'エスパー・フェアリータイプ。キルリアがレベル30で進化する姿。トレーナーを守るためあらゆる力を使うとされる。メガシンカを持つ。' },
+  { no:384, name:'レックウザ',   types:['dragon','flying'],   height:7.0, weight:206.5, gen:3, desc:'ドラゴン・ひこうタイプの伝説のポケモン。オゾン層に住み、グラードンとカイオーガの戦いを鎮めたと言い伝えられている。メガシンカを持つ。' },
+  { no:385, name:'ジラーチ',     types:['steel','psychic'],   height:0.3, weight:1.1,   gen:3, desc:'はがね・エスパータイプの幻のポケモン。1000年に7日間だけ目を覚ますとされ、その間に願いを叶えると言い伝えられている。' },
+  { no:448, name:'ルカリオ',     types:['fighting','steel'],  height:1.2, weight:54.0,  gen:4, desc:'かくとう・はがねタイプ。波動と呼ばれる力を操り、相手の感情や思考を読み取ることができるとされる。メガシンカを持つ。' },
+  { no:470, name:'リーフィア',   types:['grass'],             height:1.0, weight:25.5,  gen:4, desc:'くさタイプ。コケむした岩(モスのいわ)の近くでレベルアップ、もしくはリーフのいしを使うことでイーブイから進化する。' },
+  { no:471, name:'グレイシア',   types:['ice'],               height:0.8, weight:25.9,  gen:4, desc:'こおりタイプ。アイスのいわの近くでレベルアップ、もしくはこおりのいしを使うことでイーブイから進化する。体毛を凍らせて武器にする。' },
+  { no:483, name:'ディアルガ',   types:['steel','dragon'],    height:5.4, weight:683.0, gen:4, desc:'はがね・ドラゴンタイプの伝説のポケモン。シンオウ神話に登場する、時間を司る存在とされる。' },
+  { no:484, name:'パルキア',     types:['water','dragon'],    height:4.2, weight:336.0, gen:4, desc:'みず・ドラゴンタイプの伝説のポケモン。シンオウ神話に登場する、空間を司る存在とされる。' },
+  { no:490, name:'マナフィ',     types:['water'],             height:0.3, weight:1.4,   gen:4, desc:'みずタイプの幻のポケモン。海の王子と呼ばれ、卵から生まれることが特徴。特性は「うるおいボディ」。' },
+  { no:643, name:'レシラム',     types:['dragon','fire'],     height:3.2, weight:330.0, gen:5, desc:'ドラゴン・ほのおタイプの伝説のポケモン。真実を求める者と心を通わせるとされる白の伝説。' },
+  { no:644, name:'ゼクロム',     types:['dragon','electric'], height:2.9, weight:345.0, gen:5, desc:'ドラゴン・でんきタイプの伝説のポケモン。理想を追い求める者と心を通わせるとされる黒の伝説。' },
+  { no:658, name:'ゲッコウガ',   types:['water','dark'],      height:1.5, weight:40.0,  gen:6, desc:'みず・あくタイプ。ゲコガシラがレベル36で進化する姿。水で作った手裏剣を武器にする忍者のようなポケモン。' },
+  { no:700, name:'ニンフィア',   types:['fairy'],             height:1.0, weight:23.5,  gen:6, desc:'フェアリータイプ。なつき度を上げた状態でフェアリータイプの技を覚えてレベルアップするとイーブイから進化する。リボン状の触角で敵意を鎮める。' },
+  { no:778, name:'ミミッキュ',   types:['ghost','fairy'],     height:0.2, weight:0.7,   gen:7, desc:'ゴースト・フェアリータイプ。誰かに愛されたいという願いから、ピカチュウに似せた布をかぶっているとされる。' },
+  { no:869, name:'マホイップ',   types:['fairy'],             height:0.3, weight:0.5,   gen:8, desc:'フェアリータイプ。マホミルにあめざいくを持たせて回転することで進化する。クリームの形・色・装飾の組み合わせで姿が変化する。' },
+  { no:887, name:'ドラパルト',   types:['dragon','ghost'],    height:3.0, weight:50.0,  gen:8, desc:'ドラゴン・ゴーストタイプ。ドロンチがレベル60で進化する姿。ドラメシヤを口の角の中に住まわせ、ミサイルのように発射する。' },
+];
+
+const TYPE_LABELS = {
+  normal:'ノーマル', fire:'ほのお', water:'みず', electric:'でんき',
+  grass:'くさ', ice:'こおり', fighting:'かくとう', poison:'どく',
+  ground:'じめん', flying:'ひこう', psychic:'エスパー', bug:'むし',
+  rock:'いわ', ghost:'ゴースト', dragon:'ドラゴン', dark:'あく',
+  steel:'はがね', fairy:'フェアリー'
+};
+
+const GEN_LABELS = {
+  1:'カントー', 2:'ジョウト', 3:'ホウエン', 4:'シンオウ',
+  5:'イッシュ', 6:'カロス', 7:'アローラ', 8:'ガラル', 9:'パルデア'
+};
+
+// 優しいパステルのカード背景
+const TYPE_BG_COLORS = {
+  normal:'#f5f0e2', fire:'#ffe4d0', water:'#dce8ff', electric:'#fff5cc',
+  grass:'#e0f4d0', ice:'#e2f4f5', fighting:'#fadcd2', poison:'#f0dcf0',
+  ground:'#f8e8c8', flying:'#e8e0f5', psychic:'#ffe0ec', bug:'#eef0d4',
+  rock:'#f0e2c4', ghost:'#e0d4ec', dragon:'#e0d2ff', dark:'#e0d4c8',
+  steel:'#ececf2', fairy:'#fce4ec'
+};
+
+let activeType = 'all';
+let searchQuery = '';
+
+function spriteUrl(no) {
+  return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${no}.png`;
+}
+
+function render() {
+  const grid = document.getElementById('grid');
+  const noResults = document.getElementById('no-results');
+  const visibleCount = document.getElementById('visible-count');
+
+  const filtered = POKEMONS.filter(p => {
+    const matchType = activeType === 'all' || p.types.includes(activeType);
+    const q = searchQuery.trim().toLowerCase();
+    const matchSearch = !q || p.name.toLowerCase().includes(q) || String(p.no).includes(q);
+    return matchType && matchSearch;
+  });
+
+  visibleCount.textContent = filtered.length;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '';
+    noResults.style.display = 'block';
+    return;
+  }
+  noResults.style.display = 'none';
+
+  grid.innerHTML = filtered.map((p, i) => {
+    const primaryType = p.types[0];
+    const bgColor = TYPE_BG_COLORS[primaryType] || '#fff0f5';
+    const numStr = String(p.no).padStart(3, '0');
+    return `
+      <div class="pokemon-card" data-no="${p.no}" style="--card-bg:${bgColor};animation-delay:${Math.min(i * 0.02, 0.5)}s">
+        <div class="card-num">No.${numStr}</div>
+        <div class="card-img">
+          <img src="${spriteUrl(p.no)}" alt="${p.name}" loading="lazy">
+        </div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-types">
+          ${p.types.map(t => `<span class="card-type t-${t}">${TYPE_LABELS[t]}</span>`).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTypeFilters() {
+  const container = document.getElementById('type-filters');
+  const presentTypes = new Set();
+  POKEMONS.forEach(p => p.types.forEach(t => presentTypes.add(t)));
+
+  const allBtn = `<button class="type-chip all-chip active" data-type="all">すべて</button>`;
+  const typeBtns = Array.from(presentTypes).map(t =>
+    `<button class="type-chip t-${t}" data-type="${t}">${TYPE_LABELS[t]}</button>`
+  ).join('');
+
+  container.innerHTML = allBtn + typeBtns;
+
+  container.addEventListener('click', e => {
+    const btn = e.target.closest('.type-chip');
+    if (!btn) return;
+    activeType = btn.dataset.type;
+    container.querySelectorAll('.type-chip').forEach(b => b.classList.toggle('active', b === btn));
+    render();
+  });
+}
+
+const modalBackdrop = document.getElementById('modal-backdrop');
+const modalContent = document.getElementById('modal-content');
+
+function openModal(no) {
+  const p = POKEMONS.find(x => x.no === no);
+  if (!p) return;
+
+  const numStr = String(p.no).padStart(3, '0');
+  const primaryType = p.types[0];
+  const bgColor = TYPE_BG_COLORS[primaryType] || '#fff0f5';
+
+  modalContent.innerHTML = `
+    <div class="modal-hero" style="--m-color:${bgColor}">
+      <div class="modal-num">No.${numStr}</div>
+      <div class="modal-image">
+        <img src="${spriteUrl(p.no)}" alt="${p.name}">
+      </div>
+      <div class="modal-name">${p.name}</div>
+      <div class="modal-types">
+        ${p.types.map(t => `<span class="modal-type t-${t}">${TYPE_LABELS[t]}</span>`).join('')}
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-data">
+        <div class="data-cell">
+          <div class="data-label">HEIGHT</div>
+          <div class="data-value">${p.height}<span class="unit">m</span></div>
+        </div>
+        <div class="data-cell">
+          <div class="data-label">WEIGHT</div>
+          <div class="data-value">${p.weight}<span class="unit">kg</span></div>
+        </div>
+        <div class="data-cell">
+          <div class="data-label">REGION</div>
+          <div class="data-value" style="font-size:13px;padding-top:4px;">${GEN_LABELS[p.gen] || '-'}</div>
+        </div>
+      </div>
+      <div class="modal-section-title">DESCRIPTION</div>
+      <div class="modal-description">${p.desc}</div>
+    </div>
+  `;
+
+  modalBackdrop.classList.add('open');
+  document.body.classList.add('modal-open');
+}
+
+function closeModal() {
+  modalBackdrop.classList.remove('open');
+  document.body.classList.remove('modal-open');
+}
+
+document.getElementById('grid').addEventListener('click', e => {
+  const card = e.target.closest('.pokemon-card');
+  if (!card) return;
+  openModal(parseInt(card.dataset.no, 10));
+});
+
+document.getElementById('modal-close').addEventListener('click', closeModal);
+modalBackdrop.addEventListener('click', e => {
+  if (e.target === modalBackdrop) closeModal();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) closeModal();
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  render();
+});
+
+document.getElementById('clear').addEventListener('click', () => {
+  document.getElementById('search').value = '';
+  searchQuery = '';
+  activeType = 'all';
+  document.querySelectorAll('.type-chip').forEach(b => b.classList.toggle('active', b.dataset.type === 'all'));
+  render();
+});
+
+document.getElementById('total-count').textContent = POKEMONS.length;
+renderTypeFilters();
+render();
+</script>
+
+</body>
+</html>

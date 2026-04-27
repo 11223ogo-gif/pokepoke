@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- ★編集ポイント①：タブのタイトル -->
+<title>Pokémon — My Favorites</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hachi+Maru+Pop&family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ★編集ポイント②：色を変えたい時はここ */
+  :root {
+    --bg-pink: #fff0f5;
+    --bg-cream: #fffaf0;
+    --pink: #ffb6cf;
+    --pink-deep: #ff8fb1;
+    --pink-soft: #ffd6e3;
+    --lavender: #d4c1f0;
+    --lavender-deep: #b89ce0;
+    --mint: #b8ecd0;
+    --yellow: #fff0a8;
+    --sky: #c8e0f0;
+    --berry: #5c3848;
+    --soft-text: #7a5c6a;
+    --gold: #f0c878;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(255, 182, 207, 0.4) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(212, 193, 240, 0.4) 0%, transparent 50%),
+      var(--bg-pink);
+    color: var(--berry);
+    line-height: 1.7;
+    min-height: 100vh;
+    font-weight: 500;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(255, 182, 207, 0.3) 0%, transparent 1.5%),
+      radial-gradient(circle at 80% 60%, rgba(212, 193, 240, 0.3) 0%, transparent 1.5%),
+      radial-gradient(circle at 30% 80%, rgba(184, 236, 208, 0.3) 0%, transparent 1.5%),
+      radial-gradient(circle at 60% 30%, rgba(255, 240, 168, 0.3) 0%, transparent 1.5%);
+    background-size: 200px 200px;
+    pointer-events: none;
+    z-index: 0;
+    animation: float 20s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(-10px) translateX(5px); }
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* === ヘッダー === */
+  header { text-align: center; padding: 40px 16px 32px; position: relative; }
+
+  .sparkle {
+    display: inline-block;
+    color: var(--gold);
+    font-size: 24px;
+    animation: twinkle 2s ease-in-out infinite;
+  }
+  .sparkle:nth-child(2) { animation-delay: 0.5s; }
+  .sparkle:nth-child(3) { animation-delay: 1s; }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.4; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  h1.site-title {
+    font-family: 'Hachi Maru Pop', cursive;
+    font-weight: 400;
+    font-size: clamp(48px, 9vw, 80px);
+    color: var(--pink-deep);
+    line-height: 1;
+    margin: 12px 0 8px;
+    letter-spacing: 1px;
+  }
+
+  .tagline {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 12px;
+    color: var(--soft-text);
+    margin-top: 8px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+  }
+
+  .heart-divider {
+    margin: 24px auto;
+    color: var(--pink);
+    font-size: 14px;
+    letter-spacing: 12px;
+    padding-left: 12px;
+  }
+
+  /* === ピックアップ === */
+  .featured {
+    background: linear-gradient(135deg, white 0%, var(--bg-cream) 100%);
+    border-radius: 32px;
+    padding: 32px;
+    margin: 32px 0 48px;
+    box-shadow: 0 4px 0 var(--pink-soft), 0 12px 32px rgba(255, 182, 207, 0.3);
+    border: 3px solid white;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 32px;
+    align-items: center;
+    position: relative;
+  }
+
+  .featured::before {
+    content: '✦ FEATURED ✦';
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--pink-deep);
+    color: white;
+    font-weight: 700;
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 3px;
+    box-shadow: 0 3px 8px rgba(255, 143, 177, 0.4);
+  }
+
+  @media (max-width: 600px) {
+    .featured { grid-template-columns: 1fr; text-align: center; }
+  }
+
+  .featured-image {
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, var(--pink-soft), var(--pink));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    box-shadow: inset 0 -8px 20px rgba(255, 143, 177, 0.3);
+    animation: bob 3s ease-in-out infinite;
+  }
+
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .featured-image img { width: 85%; height: auto; }
+
+  .featured-name {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 30px;
+    color: var(--pink-deep);
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+
+  .featured-meta {
+    font-size: 13px;
+    color: var(--soft-text);
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+  }
+
+  .featured-comment {
+    font-size: 14px;
+    color: var(--berry);
+    line-height: 1.9;
+  }
+
+  /* === グリッド === */
+  .section-title {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 22px;
+    color: var(--pink-deep);
+    text-align: center;
+    margin: 32px 0 8px;
+    letter-spacing: 1px;
+  }
+
+  .section-subtitle {
+    text-align: center;
+    color: var(--soft-text);
+    font-size: 14px;
+    margin-bottom: 32px;
+  }
+
+  .poke-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+
+  /* === カード === */
+  .poke-card {
+    background: white;
+    border-radius: 24px;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 2px 0 var(--pink-soft), 0 8px 24px rgba(255, 182, 207, 0.2);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    border: 2px solid white;
+  }
+
+  .poke-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 4px 0 var(--pink), 0 16px 32px rgba(255, 143, 177, 0.3);
+  }
+
+  .poke-card::after {
+    content: '✦';
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    color: var(--gold);
+    font-size: 14px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .poke-card:hover::after {
+    opacity: 1;
+    animation: twinkle 1s ease-in-out infinite;
+  }
+
+  .poke-image-wrap {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 -6px 12px rgba(0, 0, 0, 0.05);
+  }
+
+  .poke-image-wrap img {
+    width: 90%;
+    height: auto;
+    transition: transform 0.3s;
+  }
+
+  .poke-card:hover .poke-image-wrap img { transform: scale(1.08); }
+
+  .bg-fairy    { background: linear-gradient(135deg, #ffe4ec, #ffc8db); }
+  .bg-psychic  { background: linear-gradient(135deg, #f0e0ff, #d8c0f5); }
+  .bg-water    { background: linear-gradient(135deg, #d8ecff, #b8d8f0); }
+  .bg-electric { background: linear-gradient(135deg, #fff8c8, #ffe888); }
+  .bg-ice      { background: linear-gradient(135deg, #e0f4ff, #c0e8f8); }
+  .bg-steel    { background: linear-gradient(135deg, #ece4f5, #d4c8e8); }
+
+  .poke-number {
+    font-size: 12px;
+    color: var(--soft-text);
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+
+  .poke-name {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 20px;
+    color: var(--berry);
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+
+  .poke-types {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .type-tag {
+    font-size: 11px;
+    padding: 3px 12px;
+    border-radius: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .type-fairy    { background: #ffd6e3; color: #b04a72; }
+  .type-psychic  { background: #e8d5ff; color: #6a3a9a; }
+  .type-water    { background: #c8e0ff; color: #2c5a8a; }
+  .type-electric { background: #fff0a8; color: #8a6a00; }
+  .type-ice      { background: #d0eef8; color: #2a6a8c; }
+  .type-steel    { background: #e0d8ec; color: #5a4a78; }
+
+  /* 高さ・重さデータ */
+  .poke-data {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 12px;
+    font-size: 11px;
+    color: var(--soft-text);
+    letter-spacing: 1px;
+  }
+
+  .poke-data span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .poke-data b {
+    color: var(--berry);
+    font-weight: 700;
+  }
+
+  .poke-comment {
+    font-size: 13px;
+    color: var(--soft-text);
+    line-height: 1.7;
+    text-align: left;
+    background: var(--bg-pink);
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--pink-soft);
+  }
+
+  /* === ボトムメッセージ === */
+  .bottom-msg {
+    text-align: center;
+    background: white;
+    border-radius: 24px;
+    padding: 32px 24px;
+    margin: 48px 0 24px;
+    box-shadow: 0 4px 16px rgba(255, 182, 207, 0.2);
+    border: 2px dashed var(--pink-soft);
+  }
+
+  .bottom-msg p {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--soft-text);
+    line-height: 1.8;
+  }
+
+  footer {
+    text-align: center;
+    padding: 24px 16px 40px;
+    font-size: 12px;
+    color: var(--soft-text);
+    letter-spacing: 1px;
+  }
+
+  /* アニメーション */
+  .featured, .poke-card { animation: popIn 0.6s ease-out backwards; }
+  .poke-card:nth-child(1) { animation-delay: 0.1s; }
+  .poke-card:nth-child(2) { animation-delay: 0.15s; }
+  .poke-card:nth-child(3) { animation-delay: 0.2s; }
+  .poke-card:nth-child(4) { animation-delay: 0.25s; }
+  .poke-card:nth-child(5) { animation-delay: 0.3s; }
+  .poke-card:nth-child(6) { animation-delay: 0.35s; }
+  .poke-card:nth-child(7) { animation-delay: 0.4s; }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.85) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ===================================================== -->
+  <!-- ★編集ポイント③：タイトル -->
+  <!-- ===================================================== -->
+  <header>
+    <h1 class="site-title">Pokémon</h1>
+    <p class="tagline">My Favorites</p>
+  </header>
+
+  <!-- ===================================================== -->
+  <!-- ★編集ポイント④：ピックアップ枠 -->
+  <!-- ===================================================== -->
+  <section class="featured">
+    <div class="featured-image">
+      <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/700.png" alt="ニンフィア">
+    </div>
+    <div>
+      <div class="featured-name">ニンフィア</div>
+      <div class="featured-meta">No.700 / フェアリータイプ / 高さ 1.0m / 重さ 23.5kg</div>
+      <p class="featured-comment">第6世代で登場した、イーブイの進化形のひとつ。なつき度を上げた状態でフェアリータイプの技を覚えさせ、レベルアップさせることで進化する。リボン状の触角を相手に巻きつけることで、敵意を鎮める力を持つとされる。</p>
+    </div>
+  </section>
+
+  <!-- ===================================================== -->
+  <!-- ★編集ポイント⑤：お気に入り一覧 -->
+  <!-- カードを増やす時は <article class="poke-card">〜</article> をコピペ -->
+  <!-- ===================================================== -->
+  <h2 class="section-title">My Favorites</h2>
+  <p class="section-subtitle">— Profile Collection —</p>
+
+  <div class="poke-grid">
+
+    <!-- === ジラーチ === -->
+    <article class="poke-card">
+      <div class="poke-image-wrap bg-steel">
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/385.png" alt="ジラーチ">
+      </div>
+      <div class="poke-number">No.385</div>
+      <div class="poke-name">ジラーチ</div>
+      <div class="poke-types">
+        <span class="type-tag type-steel">はがね</span>
+        <span class="type-tag type-psychic">エスパー</span>
+      </div>
+      <div class="poke-data">
+        <span><b>0.3</b>m</span><span><b>1.1</b>kg</span>
+      </div>
+      <p class="poke-comment">第3世代の幻のポケモン。1000年に7日間だけ目を覚ますとされ、その間に額のタグに書かれた願いを叶えると言い伝えられている。</p>
+    </article>
+
+    <!-- === マナフィ === -->
+    <article class="poke-card">
+      <div class="poke-image-wrap bg-water">
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/490.png" alt="マナフィ">
+      </div>
+      <div class="poke-number">No.490</div>
+      <div class="poke-name">マナフィ</div>
+      <div class="poke-types">
+        <span class="type-tag type-water">みず</span>
+      </div>
+      <div class="poke-data">
+        <span><b>0.3</b>m</span><span><b>1.4</b>kg</span>
+      </div>
+      <p class="poke-comment">第4世代の幻のポケモン。海底神殿に住むとされる「海の王子」と呼ばれる存在。卵から生まれ、特性「うるおいボディ」で天候の影響を受ける。</p>
+    </article>
+
+    <!-- === ピチュー === -->
+    <article class="poke-card">
+      <div class="poke-image-wrap bg-electric">
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/172.png" alt="ピチュー">
+      </div>
+      <div class="poke-number">No.172</div>
+      <div class="poke-name">ピチュー</div>
+      <div class="poke-types">
+        <span class="type-tag type-electric">でんき</span>
+      </div>
+      <div class="poke-data">
+        <span><b>0.3</b>m</span><span><b>2.0</b>kg</span>
+      </div>
+      <p class="poke-comment">第2世代で登場したベイビィポケモン。ピカチュウの進化前の姿で、なつき度を上げてレベルアップすることでピカチュウへ進化する。電気の制御がまだ未熟。</p>
+    </article>
+
+    <!-- === エーフィ === -->
+    <article class="poke-card">
+      <div class="poke-image-wrap bg-psychic">
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/196.png" alt="エーフィ">
+      </div>
+      <div class="poke-number">No.196</div>
+      <div class="poke-name">エーフィ</div>
+      <div class="poke-types">
+        <span class="type-tag type-psychic">エスパー</span>
+      </div>
+      <div class="poke-data">
+        <span><b>0.9</b>m</span><span><b>26.5</b>kg</span>
+      </div>
+      <p class="poke-comment">第2世代で登場した、イーブイの進化形のひとつ。なつき度を高めた状態で昼間にレベルアップすることで進化する。額の宝玉でサイコパワーを増幅させる。</p>
+    </article>
+
+    <!-- === グレイシア === -->
+    <article class="poke-card">
+      <div class="poke-image-wrap bg-ice">
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/471.png" alt="グレイシア">
+      </div>
+      <div class="poke-number">No.471</div>
+      <div class="poke-name">グレイシア</div>
+      <div class="poke-types">
+        <span class="type-tag type-ice">こおり</span>
+      </div>
+      <div class="poke-data">
+        <span><b>0.8</b>m</span><span><b>25.9</b>kg</span>
+      </div>
+      <p class="poke-comment">第4世代で登場した、イーブイの進化形のひとつ。アイスのいわ周辺やこおりのいしを使うことで進化する。体毛を凍らせて鋭い針のように使うことができる。</p>
+    </article>
+
+    <!-- === マホイップ === -->
+    <article class="poke-card">
+      <div class="poke-image-wrap bg-fairy">
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/869.png" alt="マホイップ">
+      </div>
+      <div class="poke-number">No.869</div>
+      <div class="poke-name">マホイップ</div>
+      <div class="poke-types">
+        <span class="type-tag type-fairy">フェアリー</span>
+      </div>
+      <div class="poke-data">
+        <span><b>0.3</b>m</span><span><b>0.5</b>kg</span>
+      </div>
+      <p class="poke-comment">第8世代で登場。マホミルにあめざいくを持たせて回転することで進化する。クリームの形・色・装飾の組み合わせで、姿が大きく変化する特徴を持つ。</p>
+    </article>
+
+    <!-- === ニンフィア === -->
+    <article class="poke-card">
+      <div class="poke-image-wrap bg-fairy">
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/700.png" alt="ニンフィア">
+      </div>
+      <div class="poke-number">No.700</div>
+      <div class="poke-name">ニンフィア</div>
+      <div class="poke-types">
+        <span class="type-tag type-fairy">フェアリー</span>
+      </div>
+      <div class="poke-data">
+        <span><b>1.0</b>m</span><span><b>23.5</b>kg</span>
+      </div>
+      <p class="poke-comment">第6世代で登場した、イーブイの進化形のひとつ。なつき度を上げた状態でフェアリータイプの技を覚えさせて進化する。リボン状の触角で敵意を鎮める。</p>
+    </article>
+
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- ★編集ポイント⑥：ボトムメッセージ -->
+  <!-- ===================================================== -->
+  <div class="bottom-msg">
+    <p>Last updated: 2026.04.27<br>※ 本サイトはファンによる非公式ページです</p>
+  </div>
+
+</div>
+
+<footer>
+  ♡ Fan page, not affiliated with The Pokémon Company ♡
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#ff8fb1">
+<title>ポケモン図鑑 ♡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink:        #ff8fb1;
+    --pink-deep:   #ee5a85;
+    --pink-soft:   #ffd6e3;
+    --pink-pale:   #ffe8ee;
+    --bg-pink:     #fff0f5;
+    --bg-cream:    #fffaf6;
+    --berry:       #5c3848;
+    --soft-text:   #8a6478;
+    --gold:        #f0c878;
+    --border:      #fbdce6;
+  }
+
+  /* タイプカラー */
+  .t-normal{--tc:#c8c5a8}.t-fire{--tc:#ff9966}.t-water{--tc:#82aff5}
+  .t-electric{--tc:#f5d860}.t-grass{--tc:#8cc775}.t-ice{--tc:#9ee0e0}
+  .t-fighting{--tc:#d36055}.t-poison{--tc:#b86bb8}.t-ground{--tc:#e5c884}
+  .t-flying{--tc:#b3a4ee}.t-psychic{--tc:#ff85a8}.t-bug{--tc:#b8c450}
+  .t-rock{--tc:#c9b063}.t-ghost{--tc:#8e75a8}.t-dragon{--tc:#8a5cf0}
+  .t-dark{--tc:#8c7468}.t-steel{--tc:#c4c4dd}.t-fairy{--tc:#f5b5cc}
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    background:
+      radial-gradient(ellipse at 30% 20%, #ffd6e3 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 80%, #d4c1f0 0%, transparent 50%),
+      var(--bg-pink);
+    color: var(--berry);
+    line-height: 1.5;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ===== アプリのフレーム（スマホ風） ===== */
+  .app {
+    width: 100%;
+    height: 100vh;
+    max-width: 420px;
+    max-height: 880px;
+    background: white;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow:
+      0 0 0 8px var(--pink-deep),
+      0 0 0 10px white,
+      0 30px 80px rgba(238, 90, 133, 0.4);
+    border-radius: 0;
+  }
+
+  @media (min-width: 460px) {
+    .app {
+      border-radius: 40px;
+      height: 880px;
+    }
+    body { padding: 20px; }
+  }
+
+  /* ===== ステータスバー ===== */
+  .status-bar {
+    background: linear-gradient(135deg, var(--pink) 0%, var(--pink-deep) 100%);
+    color: white;
+    padding: 14px 20px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 5;
+  }
+
+  .status-time { letter-spacing: 1px; }
+
+  .status-icons { display: flex; gap: 4px; align-items: center; font-size: 12px; }
+
+  /* ===== ヘッダー ===== */
+  .app-header {
+    background: linear-gradient(135deg, var(--pink) 0%, var(--pink-deep) 100%);
+    color: white;
+    padding: 8px 20px 22px;
+    text-align: center;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 5;
+    border-bottom-left-radius: 24px;
+    border-bottom-right-radius: 24px;
+    box-shadow: 0 6px 20px rgba(238, 90, 133, 0.3);
+  }
+
+  .app-header .title {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    text-shadow: 1px 1px 0 rgba(238, 90, 133, 0.4);
+  }
+
+  .app-header .subtitle {
+    font-size: 10px;
+    letter-spacing: 3px;
+    opacity: 0.85;
+    margin-top: 4px;
+  }
+
+  /* ===== 画面エリア ===== */
+  .screens {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    background: var(--bg-pink);
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 16px 14px 100px;
+    -webkit-overflow-scrolling: touch;
+    display: none;
+    animation: screenIn 0.3s ease-out;
+  }
+
+  .screen.active { display: block; }
+
+  @keyframes screenIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* スクロールバー軽量化 */
+  .screen::-webkit-scrollbar { width: 4px; }
+  .screen::-webkit-scrollbar-track { background: transparent; }
+  .screen::-webkit-scrollbar-thumb { background: var(--pink-soft); border-radius: 2px; }
+
+  /* ===== 検索バー ===== */
+  .search-box {
+    margin-bottom: 14px;
+  }
+
+  .search-input {
+    width: 100%;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 12px 16px;
+    border: 2px solid var(--pink-soft);
+    border-radius: 24px;
+    background: white;
+    outline: none;
+    color: var(--berry);
+    box-shadow: 0 2px 6px rgba(255, 143, 177, 0.15);
+  }
+
+  .search-input:focus {
+    border-color: var(--pink);
+    box-shadow: 0 0 0 4px rgba(255, 143, 177, 0.15);
+  }
+
+  .search-input::placeholder { color: #c8a8b8; }
+
+  /* ===== タイプフィルタ ===== */
+  .type-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 0 0 12px;
+    margin: 0 -14px 12px;
+    padding-left: 14px;
+    padding-right: 14px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .type-row::-webkit-scrollbar { display: none; }
+
+  .type-chip {
+    flex-shrink: 0;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 6px 12px;
+    border-radius: 16px;
+    border: 2px solid var(--pink-soft);
+    background: white;
+    color: var(--soft-text);
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  .type-chip.active {
+    background: var(--tc, var(--pink-deep));
+    color: white;
+    border-color: var(--tc, var(--pink-deep));
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+
+  /* ===== グリッド ===== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 12px 8px 10px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(255, 143, 177, 0.15);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s;
+    border: 2px solid white;
+  }
+
+  .card:active {
+    transform: scale(0.96);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 60%;
+    background: linear-gradient(180deg, var(--card-bg) 0%, transparent 100%);
+    opacity: 0.5;
+    z-index: 0;
+  }
+
+  .card-num {
+    position: absolute;
+    top: 6px;
+    right: 10px;
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 10px;
+    color: var(--soft-text);
+    z-index: 1;
+  }
+
+  .card-fav {
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    font-size: 13px;
+    z-index: 1;
+    color: var(--pink-deep);
+  }
+
+  .card-img {
+    width: 100%;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-img img { max-height: 100%; max-width: 90%; }
+
+  .card-name {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 12px;
+    color: var(--berry);
+    margin-bottom: 4px;
+    position: relative;
+    z-index: 1;
+    letter-spacing: 0.5px;
+  }
+
+  .card-types {
+    display: flex;
+    justify-content: center;
+    gap: 3px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-type {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 8px;
+    background: var(--tc);
+    color: white;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.15);
+  }
+
+  /* ===== 空状態 ===== */
+  .empty {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--soft-text);
+  }
+
+  .empty .emoji { font-size: 48px; display: block; margin-bottom: 12px; }
+  .empty .msg { font-size: 14px; line-height: 1.7; }
+
+  /* ===== ランダム画面 ===== */
+  .random-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 0;
+  }
+
+  .random-card {
+    background: white;
+    border-radius: 24px;
+    padding: 24px 20px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(255, 143, 177, 0.2);
+    border: 3px solid white;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .random-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50%;
+    background: linear-gradient(180deg, var(--rand-bg, var(--pink-pale)) 0%, transparent 100%);
+    z-index: 0;
+  }
+
+  .random-num {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 13px;
+    color: var(--soft-text);
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .random-img {
+    width: 200px;
+    height: 200px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    animation: bob 3s ease-in-out infinite;
+  }
+
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .random-img img { max-width: 100%; max-height: 100%; }
+
+  .random-name {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 24px;
+    color: var(--berry);
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 1;
+    letter-spacing: 1px;
+  }
+
+  .random-types {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 8px;
+  }
+
+  .random-types .card-type {
+    font-size: 11px;
+    padding: 3px 12px;
+    border-radius: 12px;
+  }
+
+  .reroll-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--pink) 0%, var(--pink-deep) 100%);
+    color: white;
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 15px;
+    border: none;
+    border-radius: 24px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    box-shadow: 0 6px 16px rgba(238, 90, 133, 0.3);
+    transition: transform 0.15s;
+  }
+
+  .reroll-btn:active { transform: scale(0.97); }
+
+  /* ===== ボトムナビ ===== */
+  .nav {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top: 1px solid var(--border);
+    padding: 8px 0 12px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    z-index: 50;
+    box-shadow: 0 -4px 20px rgba(238, 90, 133, 0.1);
+  }
+
+  .nav-item {
+    background: none;
+    border: none;
+    padding: 6px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: var(--soft-text);
+    cursor: pointer;
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    transition: color 0.15s;
+    position: relative;
+  }
+
+  .nav-item .nav-icon {
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  .nav-item.active {
+    color: var(--pink-deep);
+  }
+
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 3px;
+    background: var(--pink-deep);
+    border-radius: 0 0 3px 3px;
+  }
+
+  .fav-badge {
+    position: absolute;
+    top: 2px;
+    right: 50%;
+    margin-right: -22px;
+    background: var(--pink-deep);
+    color: white;
+    font-size: 8px;
+    padding: 1px 5px;
+    border-radius: 8px;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-weight: 700;
+    min-width: 16px;
+    text-align: center;
+  }
+
+  /* ===== 詳細ビュー（フルスクリーンオーバーレイ） ===== */
+  .detail {
+    position: absolute;
+    inset: 0;
+    background: white;
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    animation: detailIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .detail.open { display: flex; }
+
+  @keyframes detailIn {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .detail-header {
+    background: linear-gradient(135deg, var(--d-bg, var(--pink-pale)) 0%, white 100%);
+    padding: 20px 16px 16px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .detail-back {
+    background: white;
+    border: 2px solid var(--pink-soft);
+    color: var(--pink-deep);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 2px 6px rgba(238, 90, 133, 0.15);
+  }
+
+  .detail-fav-btn {
+    background: white;
+    border: 2px solid var(--pink-soft);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--pink-deep);
+    box-shadow: 0 2px 6px rgba(238, 90, 133, 0.15);
+    position: absolute;
+    top: 20px;
+    right: 16px;
+    transition: transform 0.2s;
+  }
+
+  .detail-fav-btn:active { transform: scale(0.85); }
+  .detail-fav-btn.active {
+    background: var(--pink-deep);
+    color: white;
+    border-color: var(--pink-deep);
+    animation: pop 0.4s;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+
+  .detail-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 20px 30px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .detail-image-wrap {
+    text-align: center;
+    margin: -20px 0 20px;
+  }
+
+  .detail-image {
+    width: 200px;
+    height: 200px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    animation: bob 3s ease-in-out infinite;
+  }
+
+  .detail-image img { max-width: 100%; max-height: 100%; }
+
+  .detail-num {
+    text-align: center;
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 12px;
+    color: var(--soft-text);
+    margin-bottom: 4px;
+  }
+
+  .detail-name {
+    text-align: center;
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 28px;
+    color: var(--pink-deep);
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+
+  .detail-types {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .detail-type {
+    background: var(--tc);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 14px;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.15);
+  }
+
+  .detail-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .stat-cell {
+    background: var(--bg-pink);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 9px;
+    color: var(--pink-deep);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 16px;
+    color: var(--berry);
+  }
+
+  .stat-value .unit {
+    font-size: 10px;
+    color: var(--soft-text);
+    margin-left: 1px;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+  }
+
+  .detail-section-title {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 10px;
+    color: var(--pink-deep);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .detail-section-title::before {
+    content: '♡';
+    font-size: 14px;
+    color: var(--pink);
+  }
+
+  .detail-desc {
+    font-size: 13px;
+    line-height: 1.85;
+    background: var(--bg-cream);
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 2px dashed var(--pink-soft);
+    color: var(--berry);
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ステータスバー（飾り） -->
+  <div class="status-bar">
+    <span class="status-time" id="status-time">00:00</span>
+    <span>♡ ポケずかん ♡</span>
+    <span class="status-icons">📶 100%</span>
+  </div>
+
+  <!-- ヘッダー -->
+  <div class="app-header">
+    <div class="title" id="header-title">ポケモン図鑑</div>
+    <div class="subtitle" id="header-sub">MY MINI POKÉDEX</div>
+  </div>
+
+  <!-- 画面エリア -->
+  <div class="screens">
+
+    <!-- ホーム画面（図鑑グリッド） -->
+    <div class="screen active" id="screen-home">
+      <div class="search-box">
+        <input type="text" class="search-input" id="search-input-home" placeholder="🔍 名前か番号で検索…">
+      </div>
+      <div class="type-row" id="type-filters"></div>
+      <div class="grid" id="home-grid"></div>
+    </div>
+
+    <!-- お気に入り画面 -->
+    <div class="screen" id="screen-favorites">
+      <div class="grid" id="fav-grid"></div>
+      <div class="empty" id="fav-empty" style="display:none;">
+        <span class="emoji">💝</span>
+        <div class="msg">お気に入りはまだありません<br>カードの<strong>♡</strong>ボタンで登録できます</div>
+      </div>
+    </div>
+
+    <!-- ランダム画面 -->
+    <div class="screen" id="screen-random">
+      <div class="random-wrap">
+        <div class="random-card" id="random-card"></div>
+        <button class="reroll-btn" id="reroll-btn">♡ もういっかい ♡</button>
+      </div>
+    </div>
+
+    <!-- 検索画面 -->
+    <div class="screen" id="screen-search">
+      <div class="search-box">
+        <input type="text" class="search-input" id="search-input-search" placeholder="🔍 ポケモン名・番号で検索">
+      </div>
+      <div class="type-row" id="type-filters-search"></div>
+      <div class="grid" id="search-grid"></div>
+      <div class="empty" id="search-empty" style="display:none;">
+        <span class="emoji">🔍</span>
+        <div class="msg">検索結果がありません</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 詳細ビュー（オーバーレイ） -->
+  <div class="detail" id="detail">
+    <div class="detail-header" id="detail-header">
+      <button class="detail-back" id="detail-back">←</button>
+      <button class="detail-fav-btn" id="detail-fav">♡</button>
+    </div>
+    <div class="detail-body" id="detail-body"></div>
+  </div>
+
+  <!-- ボトムナビ -->
+  <nav class="nav">
+    <button class="nav-item active" data-screen="home">
+      <span class="nav-icon">📕</span>
+      <span>ずかん</span>
+    </button>
+    <button class="nav-item" data-screen="favorites">
+      <span class="nav-icon">💝</span>
+      <span>おきにいり</span>
+      <span class="fav-badge" id="fav-badge" style="display:none;">0</span>
+    </button>
+    <button class="nav-item" data-screen="random">
+      <span class="nav-icon">🎲</span>
+      <span>ランダム</span>
+    </button>
+    <button class="nav-item" data-screen="search">
+      <span class="nav-icon">🔍</span>
+      <span>けんさく</span>
+    </button>
+  </nav>
+
+</div>
+
+<script>
+// ============================================================
+// データ
+// ============================================================
+const POKEMONS = [
+  { no:1,   name:'フシギダネ',   types:['grass','poison'],    height:0.7, weight:6.9,   gen:1, desc:'カントー地方で最初のパートナーとして選べるくさタイプ。背中の種から栄養を吸収して成長する。' },
+  { no:4,   name:'ヒトカゲ',     types:['fire'],              height:0.6, weight:8.5,   gen:1, desc:'カントー地方の最初のパートナー。しっぽの炎は感情と健康状態を表すとされる。' },
+  { no:6,   name:'リザードン',   types:['fire','flying'],     height:1.7, weight:90.5,  gen:1, desc:'ヒトカゲの最終進化形。空を飛び、口から強力な炎を吐く。メガシンカX・Yを持つ。' },
+  { no:7,   name:'ゼニガメ',     types:['water'],             height:0.5, weight:9.0,   gen:1, desc:'カントー地方の最初のパートナー。甲羅で身を守り、口から水を発射する。' },
+  { no:9,   name:'カメックス',   types:['water'],             height:1.6, weight:85.5,  gen:1, desc:'ゼニガメの最終進化形。背中の砲台から強力な水流を発射する。' },
+  { no:25,  name:'ピカチュウ',   types:['electric'],          height:0.4, weight:6.0,   gen:1, desc:'シリーズを代表するでんきタイプ。両頬の電気袋に電気を蓄えて放電する。' },
+  { no:39,  name:'プリン',       types:['normal','fairy'],    height:0.5, weight:5.5,   gen:1, desc:'眠気を誘う子守唄「うたう」が代表的な技。プクリンへ進化する。' },
+  { no:94,  name:'ゲンガー',     types:['ghost','poison'],    height:1.5, weight:40.5,  gen:1, desc:'通信交換でゴーストから進化する人気のゴーストタイプ。' },
+  { no:130, name:'ギャラドス',   types:['water','flying'],    height:6.5, weight:235.0, gen:1, desc:'コイキングがレベル20で進化する獰猛なポケモン。' },
+  { no:131, name:'ラプラス',     types:['water','ice'],       height:2.5, weight:220.0, gen:1, desc:'穏やかで賢く、人を背に乗せて海を渡るとされる。' },
+  { no:133, name:'イーブイ',     types:['normal'],            height:0.3, weight:6.5,   gen:1, desc:'不安定な遺伝子を持ち、現在8種類の進化形がある。' },
+  { no:134, name:'シャワーズ',   types:['water'],             height:1.0, weight:29.0,  gen:1, desc:'みずのいしを使うことでイーブイから進化する。' },
+  { no:135, name:'サンダース',   types:['electric'],          height:0.8, weight:24.5,  gen:1, desc:'かみなりのいしを使うことでイーブイから進化する。素早さに優れる。' },
+  { no:136, name:'ブースター',   types:['fire'],              height:0.9, weight:25.0,  gen:1, desc:'ほのおのいしを使うことでイーブイから進化する。' },
+  { no:143, name:'カビゴン',     types:['normal'],            height:2.1, weight:460.0, gen:1, desc:'食べることと寝ることに一日のほとんどを費やす大食漢。' },
+  { no:149, name:'カイリュー',   types:['dragon','flying'],   height:2.2, weight:210.0, gen:1, desc:'ハクリューがレベル55で進化する姿。優しい性格で知られる。' },
+  { no:150, name:'ミュウツー',   types:['psychic'],           height:2.0, weight:122.0, gen:1, desc:'ミュウの遺伝子から人工的に作り出された伝説のポケモン。' },
+  { no:151, name:'ミュウ',       types:['psychic'],           height:0.4, weight:4.0,   gen:1, desc:'すべてのポケモンの祖先とされる幻のポケモン。' },
+  { no:155, name:'ヒノアラシ',   types:['fire'],              height:0.5, weight:7.9,   gen:2, desc:'ジョウト地方の最初のパートナー。背中の炎で身を守る。' },
+  { no:172, name:'ピチュー',     types:['electric'],          height:0.3, weight:2.0,   gen:2, desc:'ピカチュウの進化前のベイビィポケモン。' },
+  { no:196, name:'エーフィ',     types:['psychic'],           height:0.9, weight:26.5,  gen:2, desc:'なつき度を上げて昼にレベルアップするとイーブイから進化する。' },
+  { no:197, name:'ブラッキー',   types:['dark'],              height:1.0, weight:27.0,  gen:2, desc:'なつき度を上げて夜にレベルアップするとイーブイから進化する。' },
+  { no:249, name:'ルギア',       types:['psychic','flying'],  height:5.2, weight:216.0, gen:2, desc:'海の底に住み、嵐を鎮める力を持つとされる伝説のポケモン。' },
+  { no:250, name:'ホウオウ',     types:['fire','flying'],     height:3.8, weight:199.0, gen:2, desc:'虹色の翼を持ち、見た者には幸せが訪れるとされる伝説のポケモン。' },
+  { no:282, name:'サーナイト',   types:['psychic','fairy'],   height:1.6, weight:48.4,  gen:3, desc:'キルリアがレベル30で進化する姿。トレーナーを守るためあらゆる力を使う。' },
+  { no:384, name:'レックウザ',   types:['dragon','flying'],   height:7.0, weight:206.5, gen:3, desc:'オゾン層に住む伝説のポケモン。グラードンとカイオーガの戦いを鎮めたとされる。' },
+  { no:385, name:'ジラーチ',     types:['steel','psychic'],   height:0.3, weight:1.1,   gen:3, desc:'1000年に7日間だけ目を覚ますとされる幻のポケモン。' },
+  { no:448, name:'ルカリオ',     types:['fighting','steel'],  height:1.2, weight:54.0,  gen:4, desc:'波動と呼ばれる力を操り、相手の感情を読み取ることができる。' },
+  { no:470, name:'リーフィア',   types:['grass'],             height:1.0, weight:25.5,  gen:4, desc:'コケむした岩の近くでレベルアップするとイーブイから進化する。' },
+  { no:471, name:'グレイシア',   types:['ice'],               height:0.8, weight:25.9,  gen:4, desc:'アイスのいわの近くでレベルアップするとイーブイから進化する。' },
+  { no:483, name:'ディアルガ',   types:['steel','dragon'],    height:5.4, weight:683.0, gen:4, desc:'時間を司るとされる伝説のポケモン。' },
+  { no:484, name:'パルキア',     types:['water','dragon'],    height:4.2, weight:336.0, gen:4, desc:'空間を司るとされる伝説のポケモン。' },
+  { no:490, name:'マナフィ',     types:['water'],             height:0.3, weight:1.4,   gen:4, desc:'海の王子と呼ばれる幻のポケモン。卵から生まれることが特徴。' },
+  { no:643, name:'レシラム',     types:['dragon','fire'],     height:3.2, weight:330.0, gen:5, desc:'真実を求める者と心を通わせるとされる白の伝説。' },
+  { no:644, name:'ゼクロム',     types:['dragon','electric'], height:2.9, weight:345.0, gen:5, desc:'理想を追い求める者と心を通わせるとされる黒の伝説。' },
+  { no:658, name:'ゲッコウガ',   types:['water','dark'],      height:1.5, weight:40.0,  gen:6, desc:'ゲコガシラがレベル36で進化する姿。水で作った手裏剣を武器にする。' },
+  { no:700, name:'ニンフィア',   types:['fairy'],             height:1.0, weight:23.5,  gen:6, desc:'なつき度を上げてフェアリー技を覚えるとイーブイから進化する。' },
+  { no:778, name:'ミミッキュ',   types:['ghost','fairy'],     height:0.2, weight:0.7,   gen:7, desc:'誰かに愛されたいと願い、ピカチュウに似せた布をかぶっているとされる。' },
+  { no:869, name:'マホイップ',   types:['fairy'],             height:0.3, weight:0.5,   gen:8, desc:'マホミルにあめざいくを持たせて回転することで進化する。' },
+  { no:887, name:'ドラパルト',   types:['dragon','ghost'],    height:3.0, weight:50.0,  gen:8, desc:'ドラメシヤを口の角の中に住まわせ、ミサイルのように発射する。' },
+];
+
+const TYPE_LABELS = {
+  normal:'ノーマル', fire:'ほのお', water:'みず', electric:'でんき',
+  grass:'くさ', ice:'こおり', fighting:'かくとう', poison:'どく',
+  ground:'じめん', flying:'ひこう', psychic:'エスパー', bug:'むし',
+  rock:'いわ', ghost:'ゴースト', dragon:'ドラゴン', dark:'あく',
+  steel:'はがね', fairy:'フェアリー'
+};
+
+const GEN_LABELS = {
+  1:'カントー', 2:'ジョウト', 3:'ホウエン', 4:'シンオウ',
+  5:'イッシュ', 6:'カロス', 7:'アローラ', 8:'ガラル', 9:'パルデア'
+};
+
+const TYPE_BG = {
+  normal:'#f5f0e2', fire:'#ffe4d0', water:'#dce8ff', electric:'#fff5cc',
+  grass:'#e0f4d0', ice:'#e2f4f5', fighting:'#fadcd2', poison:'#f0dcf0',
+  ground:'#f8e8c8', flying:'#e8e0f5', psychic:'#ffe0ec', bug:'#eef0d4',
+  rock:'#f0e2c4', ghost:'#e0d4ec', dragon:'#e0d2ff', dark:'#e0d4c8',
+  steel:'#ececf2', fairy:'#fce4ec'
+};
+
+function spriteUrl(no) {
+  return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${no}.png`;
+}
+
+// ============================================================
+// お気に入り（localStorageに保存）
+// ============================================================
+const FAV_KEY = 'pokedex_favorites_v1';
+
+function getFavs() {
+  try {
+    return JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+  } catch { return []; }
+}
+
+function setFavs(arr) {
+  try { localStorage.setItem(FAV_KEY, JSON.stringify(arr)); } catch {}
+}
+
+function isFav(no) {
+  return getFavs().includes(no);
+}
+
+function toggleFav(no) {
+  const favs = getFavs();
+  const idx = favs.indexOf(no);
+  if (idx >= 0) favs.splice(idx, 1);
+  else favs.push(no);
+  setFavs(favs);
+  updateFavBadge();
+}
+
+function updateFavBadge() {
+  const badge = document.getElementById('fav-badge');
+  const count = getFavs().length;
+  if (count > 0) {
+    badge.textContent = count;
+    badge.style.display = 'block';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+// ============================================================
+// カード描画（共通）
+// ============================================================
+function renderCard(p) {
+  const primaryType = p.types[0];
+  const bg = TYPE_BG[primaryType] || '#fff';
+  const numStr = String(p.no).padStart(3, '0');
+  const fav = isFav(p.no) ? '<div class="card-fav">♥</div>' : '';
+  return `
+    <div class="card" data-no="${p.no}" style="--card-bg:${bg}">
+      <div class="card-num">No.${numStr}</div>
+      ${fav}
+      <div class="card-img">
+        <img src="${spriteUrl(p.no)}" alt="${p.name}" loading="lazy">
+      </div>
+      <div class="card-name">${p.name}</div>
+      <div class="card-types">
+        ${p.types.map(t => `<span class="card-type t-${t}">${TYPE_LABELS[t]}</span>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// ホーム画面
+// ============================================================
+let homeFilter = { type: 'all', q: '' };
+
+function renderHomeFilters() {
+  const types = new Set();
+  POKEMONS.forEach(p => p.types.forEach(t => types.add(t)));
+  const html =
+    `<button class="type-chip active" data-type="all">すべて</button>` +
+    Array.from(types).map(t => `<button class="type-chip t-${t}" data-type="${t}">${TYPE_LABELS[t]}</button>`).join('');
+  document.getElementById('type-filters').innerHTML = html;
+  document.getElementById('type-filters-search').innerHTML = html;
+}
+
+function renderHome() {
+  const filtered = POKEMONS.filter(p => {
+    const matchType = homeFilter.type === 'all' || p.types.includes(homeFilter.type);
+    const q = homeFilter.q.trim().toLowerCase();
+    const matchSearch = !q || p.name.toLowerCase().includes(q) || String(p.no).includes(q);
+    return matchType && matchSearch;
+  });
+  document.getElementById('home-grid').innerHTML = filtered.map(renderCard).join('') ||
+    '<div class="empty"><span class="emoji">🔍</span><div class="msg">該当するポケモンがいません</div></div>';
+}
+
+// ============================================================
+// お気に入り画面
+// ============================================================
+function renderFavorites() {
+  const favs = getFavs();
+  const grid = document.getElementById('fav-grid');
+  const empty = document.getElementById('fav-empty');
+
+  if (favs.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  const favPokemons = favs.map(no => POKEMONS.find(p => p.no === no)).filter(Boolean);
+  grid.innerHTML = favPokemons.map(renderCard).join('');
+}
+
+// ============================================================
+// ランダム画面
+// ============================================================
+function renderRandom() {
+  const p = POKEMONS[Math.floor(Math.random() * POKEMONS.length)];
+  const primaryType = p.types[0];
+  const bg = TYPE_BG[primaryType] || '#fff';
+  const numStr = String(p.no).padStart(3, '0');
+
+  document.getElementById('random-card').style.setProperty('--rand-bg', bg);
+  document.getElementById('random-card').dataset.no = p.no;
+  document.getElementById('random-card').innerHTML = `
+    <div class="random-num">No.${numStr}</div>
+    <div class="random-img"><img src="${spriteUrl(p.no)}" alt="${p.name}"></div>
+    <div class="random-name">${p.name}</div>
+    <div class="random-types">
+      ${p.types.map(t => `<span class="card-type t-${t}">${TYPE_LABELS[t]}</span>`).join('')}
+    </div>
+  `;
+}
+
+// ============================================================
+// 検索画面
+// ============================================================
+let searchFilter = { type: 'all', q: '' };
+
+function renderSearch() {
+  const filtered = POKEMONS.filter(p => {
+    const matchType = searchFilter.type === 'all' || p.types.includes(searchFilter.type);
+    const q = searchFilter.q.trim().toLowerCase();
+    const matchSearch = !q || p.name.toLowerCase().includes(q) || String(p.no).includes(q);
+    return matchType && matchSearch;
+  });
+  const grid = document.getElementById('search-grid');
+  const empty = document.getElementById('search-empty');
+  if (filtered.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    grid.innerHTML = filtered.map(renderCard).join('');
+  }
+}
+
+// ============================================================
+// 詳細ビュー
+// ============================================================
+let currentDetailNo = null;
+
+function openDetail(no) {
+  const p = POKEMONS.find(x => x.no === no);
+  if (!p) return;
+  currentDetailNo = no;
+
+  const primaryType = p.types[0];
+  const bg = TYPE_BG[primaryType] || 'var(--pink-pale)';
+  const numStr = String(p.no).padStart(3, '0');
+
+  document.getElementById('detail-header').style.setProperty('--d-bg', bg);
+  document.getElementById('detail-fav').classList.toggle('active', isFav(no));
+  document.getElementById('detail-fav').textContent = isFav(no) ? '♥' : '♡';
+
+  document.getElementById('detail-body').innerHTML = `
+    <div class="detail-image-wrap">
+      <div class="detail-image"><img src="${spriteUrl(p.no)}" alt="${p.name}"></div>
+    </div>
+    <div class="detail-num">No.${numStr}</div>
+    <div class="detail-name">${p.name}</div>
+    <div class="detail-types">
+      ${p.types.map(t => `<span class="detail-type t-${t}">${TYPE_LABELS[t]}</span>`).join('')}
+    </div>
+    <div class="detail-stats">
+      <div class="stat-cell"><div class="stat-label">HEIGHT</div><div class="stat-value">${p.height}<span class="unit">m</span></div></div>
+      <div class="stat-cell"><div class="stat-label">WEIGHT</div><div class="stat-value">${p.weight}<span class="unit">kg</span></div></div>
+      <div class="stat-cell"><div class="stat-label">REGION</div><div class="stat-value" style="font-size:11px;padding-top:3px;">${GEN_LABELS[p.gen]}</div></div>
+    </div>
+    <div class="detail-section-title">DESCRIPTION</div>
+    <div class="detail-desc">${p.desc}</div>
+  `;
+
+  document.getElementById('detail').classList.add('open');
+}
+
+function closeDetail() {
+  document.getElementById('detail').classList.remove('open');
+  currentDetailNo = null;
+  // 表示を更新（お気に入り状態が変わってる可能性）
+  renderHome();
+  renderFavorites();
+  renderSearch();
+}
+
+// ============================================================
+// 画面切り替え
+// ============================================================
+function switchScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n =>
+    n.classList.toggle('active', n.dataset.screen === name));
+
+  // 各画面入った時の初期化
+  if (name === 'favorites') renderFavorites();
+  if (name === 'random') renderRandom();
+
+  // ヘッダーテキスト
+  const headerMap = {
+    home:      ['ポケモン図鑑', 'MY MINI POKÉDEX'],
+    favorites: ['おきにいり',   'YOUR FAVORITES'],
+    random:    ['ランダム',     'WHO\'S THAT POKÉMON?'],
+    search:    ['けんさく',     'FIND YOUR POKÉMON'],
+  };
+  document.getElementById('header-title').textContent = headerMap[name][0];
+  document.getElementById('header-sub').textContent = headerMap[name][1];
+}
+
+// ============================================================
+// イベント設定
+// ============================================================
+// ナビ
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => switchScreen(item.dataset.screen));
+});
+
+// カードタップ
+document.querySelectorAll('.screens').forEach(area => {
+  area.addEventListener('click', e => {
+    const card = e.target.closest('.card, .random-card');
+    if (!card) return;
+    const no = parseInt(card.dataset.no, 10);
+    if (no) openDetail(no);
+  });
+});
+
+// 詳細ビューの戻るボタン
+document.getElementById('detail-back').addEventListener('click', closeDetail);
+
+// 詳細ビューのお気に入りボタン
+document.getElementById('detail-fav').addEventListener('click', () => {
+  if (!currentDetailNo) return;
+  toggleFav(currentDetailNo);
+  document.getElementById('detail-fav').classList.toggle('active', isFav(currentDetailNo));
+  document.getElementById('detail-fav').textContent = isFav(currentDetailNo) ? '♥' : '♡';
+});
+
+// 検索入力
+document.getElementById('search-input-home').addEventListener('input', e => {
+  homeFilter.q = e.target.value;
+  renderHome();
+});
+
+document.getElementById('search-input-search').addEventListener('input', e => {
+  searchFilter.q = e.target.value;
+  renderSearch();
+});
+
+// タイプフィルタ（ホーム）
+document.getElementById('type-filters').addEventListener('click', e => {
+  const btn = e.target.closest('.type-chip');
+  if (!btn) return;
+  homeFilter.type = btn.dataset.type;
+  document.getElementById('type-filters').querySelectorAll('.type-chip').forEach(b =>
+    b.classList.toggle('active', b === btn));
+  renderHome();
+});
+
+// タイプフィルタ（検索）
+document.getElementById('type-filters-search').addEventListener('click', e => {
+  const btn = e.target.closest('.type-chip');
+  if (!btn) return;
+  searchFilter.type = btn.dataset.type;
+  document.getElementById('type-filters-search').querySelectorAll('.type-chip').forEach(b =>
+    b.classList.toggle('active', b === btn));
+  renderSearch();
+});
+
+// ランダム再抽選
+document.getElementById('reroll-btn').addEventListener('click', renderRandom);
+
+// 時計（飾り）
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2, '0');
+  const m = String(now.getMinutes()).padStart(2, '0');
+  document.getElementById('status-time').textContent = `${h}:${m}`;
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+// ============================================================
+// 初期化
+// ============================================================
+renderHomeFilters();
+renderHome();
+renderRandom();
+updateFavBadge();
+</script>
+
+</body>
+</html>

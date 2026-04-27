@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- ★編集ポイント①：ブラウザのタブに出るタイトル -->
+<title>モンスター日和 — ポケモン趣味ブログ</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@400;500;700;900&family=VT323&display=swap" rel="stylesheet">
+<style>
+  /* ★編集ポイント②：色を変えたい時はここ */
+  :root {
+    --cream: #f4ecd8;       /* 背景の色 */
+    --cream-dark: #e8dcc0;
+    --ink: #2a2a3a;         /* 文字色 */
+    --forest: #2d5a3d;      /* メインの緑 */
+    --forest-light: #3d7a51;
+    --sunset: #e8744a;      /* アクセントのオレンジ */
+    --sunset-dark: #c45a35;
+    --sky: #6fa8c7;         /* 水色 */
+    --berry: #9b3c5e;       /* 紫っぽいピンク */
+    --shadow: rgba(42, 42, 58, 0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    background: var(--cream);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(232, 116, 74, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(45, 90, 61, 0.08) 0%, transparent 40%);
+    color: var(--ink);
+    line-height: 1.7;
+    min-height: 100vh;
+    font-weight: 500;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(42, 42, 58, 0.04) 1px, transparent 1px);
+    background-size: 8px 8px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* === ヘッダー === */
+  header { text-align: center; padding: 48px 16px 32px; position: relative; }
+
+  .pixel-badge {
+    display: inline-block;
+    font-family: 'DotGothic16', monospace;
+    background: var(--ink);
+    color: var(--cream);
+    padding: 4px 14px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    transform: rotate(-2deg);
+  }
+
+  h1.site-title {
+    font-family: 'DotGothic16', monospace;
+    font-size: clamp(36px, 7vw, 64px);
+    color: var(--forest);
+    letter-spacing: 2px;
+    line-height: 1;
+    margin-bottom: 12px;
+    text-shadow: 4px 4px 0 var(--sunset);
+  }
+
+  .tagline { font-size: 15px; color: var(--ink); opacity: 0.7; }
+
+  nav { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 28px; }
+
+  nav a {
+    font-family: 'DotGothic16', monospace;
+    text-decoration: none;
+    color: var(--ink);
+    padding: 8px 16px;
+    border: 2px solid var(--ink);
+    background: var(--cream);
+    font-size: 13px;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  nav a:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--sunset);
+    background: var(--cream-dark);
+  }
+
+  /* === ヒーロー記事 === */
+  .hero-post {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 0;
+    margin: 40px 0;
+    position: relative;
+    border: 3px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--sunset);
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    overflow: hidden;
+  }
+
+  @media (max-width: 600px) {
+    .hero-post { grid-template-columns: 1fr; }
+  }
+
+  .hero-post::after {
+    content: '★ PICK UP';
+    position: absolute;
+    top: -14px;
+    right: 20px;
+    background: var(--sunset);
+    color: var(--cream);
+    font-family: 'DotGothic16', monospace;
+    padding: 4px 12px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    z-index: 2;
+  }
+
+  .hero-image {
+    background: var(--forest);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    min-height: 200px;
+  }
+
+  .hero-image img {
+    width: 100%;
+    max-width: 170px;
+    height: auto;
+  }
+
+  .hero-content { padding: 32px; }
+
+  .hero-meta {
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    color: var(--sunset);
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+
+  .hero-content h2 {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-weight: 900;
+    font-size: clamp(22px, 3.5vw, 30px);
+    line-height: 1.3;
+    margin-bottom: 16px;
+  }
+
+  .hero-content p { font-size: 15px; opacity: 0.9; margin-bottom: 20px; }
+
+  .read-more {
+    display: inline-block;
+    font-family: 'DotGothic16', monospace;
+    background: var(--cream);
+    color: var(--ink);
+    padding: 10px 20px;
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 2px;
+    border: 2px solid var(--cream);
+    transition: all 0.15s;
+  }
+
+  .read-more:hover { background: var(--sunset); border-color: var(--sunset); color: var(--cream); }
+
+  /* === 記事グリッド === */
+  .section-title {
+    font-family: 'DotGothic16', monospace;
+    font-size: 22px;
+    margin: 48px 0 24px;
+    color: var(--forest);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-title::before { content: '▶'; color: var(--sunset); font-size: 18px; }
+
+  .post-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .post-card {
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--ink);
+    transition: all 0.2s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .post-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--forest-light);
+  }
+
+  /* ★ 各記事の画像エリア */
+  .card-image {
+    width: 100%;
+    height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 2px solid var(--ink);
+    overflow: hidden;
+  }
+
+  .card-image img {
+    width: 100%;
+    max-width: 130px;
+    height: auto;
+  }
+
+  .card-image-grass { background: linear-gradient(135deg, #a8d4a8, #6db66d); }
+  .card-image-fire  { background: linear-gradient(135deg, #ffc999, #ff8855); }
+  .card-image-water { background: linear-gradient(135deg, #b8d8e8, #6fa8c7); }
+  .card-image-think { background: linear-gradient(135deg, #d4a8c0, #9b3c5e); }
+
+  .card-body { padding: 20px 24px 24px; }
+
+  .post-card .tag {
+    display: inline-block;
+    font-family: 'DotGothic16', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+
+  .tag-grass { background: var(--forest); color: var(--cream); }
+  .tag-fire  { background: var(--sunset); color: var(--cream); }
+  .tag-water { background: var(--sky); color: var(--cream); }
+  .tag-think { background: var(--berry); color: var(--cream); }
+
+  .post-card h3 { font-weight: 700; font-size: 18px; line-height: 1.4; margin-bottom: 10px; }
+  .post-card .excerpt { font-size: 14px; opacity: 0.75; margin-bottom: 16px; }
+  .post-card .date {
+    font-family: 'VT323', monospace;
+    font-size: 16px;
+    color: var(--ink);
+    opacity: 0.6;
+    letter-spacing: 1px;
+  }
+
+  /* === Aboutセクション === */
+  .about-box {
+    background: var(--forest);
+    color: var(--cream);
+    padding: 32px;
+    margin: 60px 0 40px;
+    border: 3px solid var(--ink);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .avatar {
+    width: 80px;
+    height: 80px;
+    background: var(--sunset);
+    border: 3px solid var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DotGothic16', monospace;
+    font-size: 28px;
+    color: var(--cream);
+    flex-shrink: 0;
+  }
+
+  .about-box h3 {
+    font-family: 'DotGothic16', monospace;
+    font-size: 18px;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+
+  .about-box p { font-size: 14px; line-height: 1.6; opacity: 0.95; }
+
+  @media (max-width: 480px) {
+    .about-box { grid-template-columns: 1fr; text-align: center; }
+    .avatar { margin: 0 auto; }
+  }
+
+  footer {
+    text-align: center;
+    padding: 40px 16px 24px;
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    color: var(--ink);
+    opacity: 0.5;
+    letter-spacing: 2px;
+  }
+
+  .heart { display: inline-block; color: var(--sunset); animation: pulse 1.4s ease-in-out infinite; }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+  }
+
+  .post-card, .hero-post, .about-box {
+    animation: slideUp 0.6s ease-out backwards;
+  }
+  .post-card:nth-child(1) { animation-delay: 0.1s; }
+  .post-card:nth-child(2) { animation-delay: 0.2s; }
+  .post-card:nth-child(3) { animation-delay: 0.3s; }
+  .post-card:nth-child(4) { animation-delay: 0.4s; }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- =================================================== -->
+  <!-- ★編集ポイント③：サイトのタイトル・キャッチコピー -->
+  <!-- =================================================== -->
+  <header>
+    <span class="pixel-badge">FAN BLOG</span>
+    <h1 class="site-title">モンスター日和</h1>
+    <p class="tagline">— 大好きなモンスターたちと過ごす毎日の記録 —</p>
+    <nav>
+      <a href="#">ホーム</a>
+      <a href="#">記事一覧</a>
+      <a href="#">タイプ別</a>
+      <a href="#">考察</a>
+      <a href="#">About</a>
+    </nav>
+  </header>
+
+  <!-- =================================================== -->
+  <!-- ★編集ポイント④：特集記事 -->
+  <!-- 画像URLの最後の数字（25.png）を変えると別のポケモンに -->
+  <!-- 例: 25=ピカチュウ, 6=リザードン, 9=カメックス, 150=ミュウツー -->
+  <!-- =================================================== -->
+  <article class="hero-post">
+    <div class="hero-image">
+      <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="お気に入りモンスター">
+    </div>
+    <div class="hero-content">
+      <div class="hero-meta">2026.04.27 / 特集</div>
+      <h2>初めて手持ちにした相棒との思い出を語りたい</h2>
+      <p>子どもの頃、最初に選んだあの一匹。レベルが上がるたびに嬉しくて、進化のたびにドキドキした。今でも忘れられないあの冒険を、ゆっくり振り返ってみる。</p>
+      <a href="#" class="read-more">続きを読む →</a>
+    </div>
+  </article>
+
+  <h2 class="section-title">最近の記事</h2>
+
+  <!-- =================================================== -->
+  <!-- ★編集ポイント⑤：記事カード（コピペで増やせます） -->
+  <!-- 1記事ぶんは <article class="post-card">〜</article> -->
+  <!-- =================================================== -->
+  <div class="post-grid">
+
+    <!-- === 記事1（くさタイプ・緑背景） === -->
+    <article class="post-card">
+      <div class="card-image card-image-grass">
+        <!-- 1=フシギダネ -->
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png" alt="">
+      </div>
+      <div class="card-body">
+        <span class="tag tag-grass">タイプ考察</span>
+        <h3>くさタイプの魅力をひたすら語る</h3>
+        <p class="excerpt">地味と言われがちだけど、実は奥が深い。状態異常や回復技、サポート性能の高さに注目したい。</p>
+        <div class="date">2026.04.20</div>
+      </div>
+    </article>
+
+    <!-- === 記事2（ほのおタイプ・オレンジ背景） === -->
+    <article class="post-card">
+      <div class="card-image card-image-fire">
+        <!-- 4=ヒトカゲ -->
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png" alt="">
+      </div>
+      <div class="card-body">
+        <span class="tag tag-fire">バトル</span>
+        <h3>初心者が陥りがちなパーティ構築の罠</h3>
+        <p class="excerpt">好きなモンスターだけ集めても勝てない。タイプ相性とロールバランスの基本を、自分の失敗談から学ぼう。</p>
+        <div class="date">2026.04.15</div>
+      </div>
+    </article>
+
+    <!-- === 記事3（みずタイプ・青背景） === -->
+    <article class="post-card">
+      <div class="card-image card-image-water">
+        <!-- 7=ゼニガメ -->
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png" alt="">
+      </div>
+      <div class="card-body">
+        <span class="tag tag-water">日記</span>
+        <h3>図鑑コンプまであと27匹の現在地</h3>
+        <p class="excerpt">交換でしか手に入らない子たちが残ってる。今週の進捗と、これからの作戦を雑にメモ。</p>
+        <div class="date">2026.04.10</div>
+      </div>
+    </article>
+
+    <!-- === 記事4（考察・紫背景） === -->
+    <article class="post-card">
+      <div class="card-image card-image-think">
+        <!-- 133=イーブイ -->
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png" alt="">
+      </div>
+      <div class="card-body">
+        <span class="tag tag-think">考察</span>
+        <h3>「進化しない」という選択について</h3>
+        <p class="excerpt">進化前のフォルムが好きで、あえて進化させずに育てている。技構成や戦術の組み方を考えてみた。</p>
+        <div class="date">2026.04.05</div>
+      </div>
+    </article>
+
+  </div>
+
+  <!-- =================================================== -->
+  <!-- ★編集ポイント⑥：自己紹介 -->
+  <!-- =================================================== -->
+  <section class="about-box">
+    <div class="avatar">PKM</div>
+    <div>
+      <h3>About</h3>
+      <p>こんにちは。子どもの頃から大好きなモンスターたちのことを、自分のペースで書いていく場所です。バトルも、図鑑集めも、ぼーっと眺めるのも、ぜんぶ楽しい。</p>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Made with <span class="heart">♥</span> by a fan &nbsp;・&nbsp; 2026
+</footer>
+
+</body>
+</html>
